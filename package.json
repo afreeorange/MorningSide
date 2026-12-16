@@ -1,0 +1,26 @@
+{
+  "name": "four-seasons-at-columbia",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "rsbuild dev",
+    "build": "rsbuild build && node scripts/verify.mjs",
+    "preview": "rsbuild preview",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.scene.json",
+    "test": "vitest run",
+    "format": "biome format --write src tests scripts rsbuild.config.ts package.json tsconfig.json",
+    "assets": "python3 scripts/generate-inscriptions.py && python3 scripts/convert-usdz.py"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.0",
+    "@rsbuild/core": "2.3.10",
+    "@types/node": "^24.0.0",
+    "lil-gui": "^0.21.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}

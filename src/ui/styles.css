@@ -1,0 +1,597 @@
+@font-face {
+  font-family: "Trajan Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../assets/fonts/TrajanPro-Regular.otf) format("opentype");
+}
+@font-face {
+  font-family: "Trajan Pro";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../assets/fonts/TrajanPro-Bold.otf) format("opentype");
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #192b3b;
+  color: #fff;
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    sans-serif;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.28s;
+}
+canvas:active {
+  cursor: grabbing;
+}
+nav {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #112235bc;
+  border: 1px solid #ffffff38;
+  border-radius: 32px;
+  padding: 5px;
+  box-shadow: 0 6px 24px #1b203330;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: opacity 0.6s;
+}
+body.idle nav:not(:hover):not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+body.idle canvas {
+  cursor: none;
+}
+button {
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border: 0;
+  height: 38px;
+  padding: 0 11px;
+  gap: 8px;
+  transition: background 0.2s;
+}
+button:hover {
+  background: #ffffff28;
+}
+button:focus-visible {
+  outline: 2px solid #fff;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#view {
+  padding: 0 14px;
+  background: #ffffff20;
+}
+i {
+  height: 19px;
+  width: 1px;
+  background: #ffffff45;
+  margin: 0 3px;
+}
+#note {
+  position: fixed;
+  inset: 45% 0 auto;
+  text-align: center;
+  line-height: 1.6;
+}
+
+nav {
+  background: #fffaf0ee;
+  color: #443e42;
+  font:
+    600 13px ui-rounded,
+    "SF Pro Rounded",
+    "Helvetica Neue",
+    sans-serif;
+  box-shadow:
+    0 5px 24px #3c273132,
+    0 1px 3px #3c27311a,
+    inset 0 1px #fff;
+  border: 1px solid #fff9f3;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 6px 8px;
+  max-width: calc(100% - 14px);
+  width: max-content;
+  justify-content: center;
+}
+nav[hidden] {
+  display: none;
+}
+button {
+  font-weight: 600;
+  padding: 0 9px;
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+button:hover,
+#view:hover {
+  background: #ebdfd4;
+}
+button:active {
+  transform: scale(0.95);
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #7299bd;
+  outline-offset: 1px;
+}
+#view {
+  background: #eadfd65e;
+  color: #544844;
+}
+i {
+  background: #c7b8ad9c;
+  height: 22px;
+  margin: 0 6px;
+}
+#seasons,
+.settings,
+.tools,
+.count {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+#seasons button {
+  padding: 0 10px;
+  gap: 6px;
+}
+#seasons svg {
+  width: 21px;
+  height: 21px;
+  stroke: none;
+}
+#seasons [aria-pressed="true"] {
+  background: var(--tint);
+  box-shadow: inset 0 1px 2px #5c352716;
+}
+#seasons button:not([aria-pressed="true"]) span {
+  display: none;
+}
+.count {
+  gap: 8px;
+  padding: 0 6px;
+}
+.count label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+input {
+  width: 113px;
+  accent-color: #5c7970;
+  cursor: pointer;
+  margin: 0;
+  height: 26px;
+}
+output {
+  box-sizing: content-box;
+  width: 3ch;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  border-radius: 14px;
+  padding: 5px 6px;
+  background: #e7e7dd;
+  color: #374d47;
+}
+@media (min-width: 1320px) {
+  #seasons button:not([aria-pressed="true"]) span {
+    display: inline;
+  }
+  #seasons button {
+    padding: 0 12px;
+  }
+}
+@media (min-width: 536px) and (max-width: 1319px) {
+  #seasons [aria-pressed="true"] {
+    min-width: 101px;
+  }
+}
+@media (max-width: 1119px) {
+  nav {
+    flex-flow: column;
+    gap: 4px;
+    border-radius: 24px;
+  }
+  .settings {
+    padding-bottom: 4px;
+    border-bottom: 1px solid #d3c6b997;
+  }
+  nav > i {
+    display: none;
+  }
+  .tools {
+    gap: 7px;
+  }
+}
+@media (max-width: 535px) {
+  .count label span,
+  .count label svg {
+    display: none;
+  }
+  input {
+    width: 82px;
+  }
+  #seasons button {
+    padding: 0 7px;
+  }
+  .settings i {
+    margin: 0 2px;
+  }
+  .count {
+    padding: 0 2px;
+    gap: 4px;
+  }
+  .tools {
+    gap: 3px;
+  }
+  button {
+    height: 35px;
+  }
+  nav {
+    padding: 5px 6px;
+  }
+}
+@media (max-width: 355px) {
+  #seasons [aria-pressed="true"] span {
+    display: none;
+  }
+  .tools {
+    gap: 0;
+  }
+  #view {
+    padding: 0 9px;
+  }
+  button {
+    padding: 0 7px;
+  }
+}
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 5px;
+}
+#light {
+  padding: 0 5px;
+  color: #7a512a;
+}
+#light svg {
+  width: 21px;
+  height: 21px;
+}
+#hour {
+  width: 8.2ch;
+  background: #f5e6cd;
+  color: #694c30;
+  white-space: nowrap;
+}
+.clock[data-dark="true"] #hour {
+  background: #dce1f3;
+  color: #35446b;
+}
+.clock[data-dark="true"] #light {
+  color: #465d96;
+}
+#clock {
+  width: clamp(115px, 12vw, 180px);
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  --track: linear-gradient(to right, #384370, #eca270, #7eaccc, #eca270, #384370);
+}
+#clock::-webkit-slider-runnable-track {
+  height: 7px;
+  background: var(--track);
+  border-radius: 12px;
+}
+#clock::-moz-range-track {
+  height: 7px;
+  background: var(--track);
+  border-radius: 12px;
+}
+#clock::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -5px;
+  width: 17px;
+  height: 17px;
+  box-shadow: 0 1px 4px #31244966;
+  border: 2px solid #fff;
+  background: #484761;
+  border-radius: 50%;
+}
+#clock::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  box-shadow: 0 1px 4px #31244966;
+  border: 2px solid #fff;
+  background: #484761;
+  border-radius: 50%;
+}
+@media (max-width: 1119px) {
+  .clock {
+    width: 100%;
+    padding: 0 7px 3px;
+    border-bottom: 1px solid #d3c6b997;
+    gap: 12px;
+  }
+  #clock {
+    flex: 1;
+  }
+  #light {
+    height: 31px;
+  }
+}
+@media (max-width: 1119px) and (min-width: 862px) {
+  nav {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px 12px;
+  }
+  .tools {
+    grid-row: 2;
+    grid-column: 1 / 3;
+    justify-content: center;
+  }
+  .settings,
+  .clock {
+    border: 0;
+    padding-bottom: 0;
+  }
+  .tools {
+    border-top: 1px solid #d3c6b997;
+    padding-top: 4px;
+  }
+}
+@media (max-width: 400px) {
+  .count label {
+    display: none;
+  }
+  #people {
+    width: 64px;
+  }
+  #seasons button {
+    padding: 0 5px;
+  }
+}
+#view,
+#note,
+#seasons button,
+.count label,
+#hour,
+#total {
+  font-family: "Trajan Pro", serif;
+  font-synthesis: none;
+  font-weight: 400;
+}
+#view,
+#seasons button,
+#hour,
+#total {
+  font-weight: 700;
+}
+#view {
+  font-size: 12px;
+  letter-spacing: 0.025em;
+}
+#seasons button,
+.count label,
+#hour {
+  font-size: 12px;
+}
+#hour {
+  width: 86px;
+}
+#total {
+  width: 32px;
+}
+#note {
+  letter-spacing: 0.09em;
+}
+#view {
+  padding: 0 10px;
+}
+@media (min-width: 1120px) and (max-width: 1200px) {
+  #people {
+    width: 86px;
+  }
+  #clock {
+    width: 111px;
+  }
+  .count label span {
+    display: none;
+  }
+  .clock {
+    gap: 3px;
+  }
+}
+@media (min-width: 862px) and (max-width: 952px) {
+  #people {
+    width: 80px;
+  }
+  .count label span {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .count label {
+    display: none;
+  }
+  #seasons button {
+    padding: 0 4px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .tools button {
+    padding: 0 7px;
+  }
+  #view {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  #seasons [aria-pressed="true"] span {
+    display: none;
+  }
+  .tools button {
+    padding: 0 5px;
+  }
+  #view {
+    padding: 0 7px;
+  }
+}
+
+@media (max-width: 1119px) {
+  nav {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    align-items: center;
+    gap: 3px 10px;
+  }
+  .settings {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px 4px;
+    border-bottom: 1px solid #d3c6b997;
+  }
+  .tools {
+    grid-column: 2;
+    grid-row: 2;
+    border-top: 0;
+    padding-top: 0;
+    gap: 2px;
+  }
+  .count {
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: center;
+  }
+  .clock {
+    width: auto;
+    flex: 1;
+    gap: 6px;
+    padding: 0 4px;
+    border-bottom: none;
+  }
+  #clock {
+    width: 106px;
+    min-width: 75px;
+  }
+  #people {
+    width: 118px;
+  }
+}
+@media (max-width: 626px) {
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .settings {
+    flex-direction: column;
+    width: 100%;
+    gap: 0;
+  }
+  .settings i {
+    display: none;
+  }
+  .clock {
+    width: 100%;
+    gap: 6px;
+  }
+  .count {
+    width: 100%;
+    padding: 1px 5px;
+  }
+  .count label {
+    display: flex;
+  }
+  .count label svg {
+    display: inline;
+  }
+  .count label span {
+    display: inline;
+    font-size: 11px;
+  }
+  #people {
+    flex: 1;
+    min-width: 60px;
+  }
+  #seasons {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #seasons button {
+    flex: 1;
+    min-width: 0;
+    padding: 0 5px;
+    height: 32px;
+  }
+  #seasons [aria-pressed="true"] {
+    flex: 2.7;
+  }
+  #seasons [aria-pressed="true"] span {
+    display: inline;
+  }
+  .tools {
+    width: 100%;
+    justify-content: space-evenly;
+    border-top: 1px solid #d3c6b997;
+    padding-top: 3px;
+  }
+}
+@media (max-width: 360px) {
+  .tools i {
+    margin: 0 1px;
+  }
+  .count label span {
+    display: none;
+  }
+  .tools button {
+    padding: 0 4px;
+  }
+  #view {
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}

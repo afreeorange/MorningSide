@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"checkJs":true,"noImplicitAny":false,"strictNullChecks":false},"include":["src"]}
