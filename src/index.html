@@ -3,12 +3,116 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Four Seasons at Columbia</title>
+    <!-- Primary -->
+    <title>MorningSide — Four Seasons at Columbia</title>
+    <meta name="title" content="MorningSide — Four Seasons at Columbia" />
+    <meta
+      name="description"
+      content="A little corner of Columbia University, brought to life in 3D. Watch the seasons change, the lights come on, and campus life unfold in real time."
+    />
+    <meta name="author" content="Nikhil Anand" />
+    <meta name="theme-color" content="#101B3D" />
+    <link rel="canonical" href="https://demo.nikhil.io/morningside/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MorningSide" />
+    <meta property="og:url" content="https://demo.nikhil.io/morningside/" />
+    <meta
+      property="og:title"
+      content="MorningSide — Four Seasons at Columbia"
+    />
+    <meta
+      property="og:description"
+      content="A living, miniature Columbia University. Four seasons, real-time weather, and the quiet rhythms of campus life."
+    />
+    <meta
+      property="og:image"
+      content="https://demo.nikhil.io/morningside/og.jpeg"
+    />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1731" />
+    <meta property="og:image:height" content="909" />
+    <meta
+      property="og:image:alt"
+      content="A miniature Columbia MorningSide campus at dusk, with autumn leaves, glowing library windows and students gathering around Alma Mater."
+    />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="MorningSide — Four Seasons at Columbia"
+    />
+    <meta
+      name="twitter:description"
+      content="A living, miniature Columbia University. Four seasons, real-time weather, and the quiet rhythms of campus life."
+    />
+    <meta
+      name="twitter:image"
+      content="https://demo.nikhil.io/morningside/og.jpeg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="An autumn evening at Columbia University’s Low Library, rendered in miniature."
+    />
+    <script
+      async
+      src="https://plausible.io/js/pa-Lw_v7zijQMnAMWK584Q_M.js"
+    ></script>
+    <script>
+      ((window.plausible =
+        window.plausible ||
+        function () {
+          (plausible.q = plausible.q || []).push(arguments);
+        }),
+        (plausible.init =
+          plausible.init ||
+          ((i) => {
+            plausible.o = i || {};
+          })));
+      plausible.init();
+    </script>
   </head>
   <body>
     <canvas
       aria-label="Animated 3D view of Alma Mater and the Columbia University campus. Drag to turn, scroll to zoom."
     ></canvas>
+    <aside hidden id="plan" aria-label="Campus viewpoints">
+      <button type="button" style="--z: -56; --x: 0" data-view="0">
+        Low Library
+      </button>
+      <button type="button" style="--z: 0; --x: 0" data-view="2">
+        Alma Mater
+      </button>
+      <button type="button" style="--z: 40; --x: 0" data-view="12">
+        College Walk
+      </button>
+      <button type="button" style="--z: 88; --x: 20" data-view="16">
+        South Lawn
+      </button>
+      <button type="button" style="--z: 137; --x: 0" data-view="6">
+        Butler Library
+      </button>
+      <button type="button" style="--z: 154; --x: 69" data-view="21">
+        John Jay Hall
+      </button>
+      <span class="west" style="--z: -48; --x: 70">Earl Hall</span>
+      <button type="button" class="west" style="--z: 13; --x: 17" data-view="3">
+        Low Plaza
+      </button>
+      <button
+        type="button"
+        class="west"
+        style="--z: 40; --x: 95"
+        data-view="13"
+      >
+        Broadway Gate
+      </button>
+      <span style="--z: -41.68; --x: 65.5">St. Paul’s Chapel</span>
+    </aside>
+
     <div id="note">Drawing the campus…</div>
     <nav aria-label="Scene controls">
       <div class="settings">
@@ -89,51 +193,79 @@
             id="clock"
             type="range"
             min="0"
-            max="1435"
-            step="5"
-            value="900"
-            aria-label="Time of day"
-            title="Time of day · adjust in five-minute steps"
+            max="1439"
+            step="1"
+            aria-label="Time of day in New York"
+            title="New York time · adjust in one-minute steps"
           />
-          <output id="hour" for="clock">3:00 PM</output>
+          <output id="hour" for="clock" aria-live="off">—</output>
+          <button
+            id="now"
+            type="button"
+            data-live="true"
+            title="Following New York time and season (N)"
+            aria-label="Now, following New York time and season"
+          >
+            Now
+          </button>
         </div>
       </div>
       <i></i>
-      <div class="count">
-        <label for="people">
-          <svg viewBox="0 0 24 24">
-            <circle cx="9" cy="7" r="3.4" />
-            <path
-              d="M2 20v-2a7 6 0 0 1 14 0v2M16 4a3.3 3.3 0 0 1 0 6m2 3q4 1 4 7"
-            />
-          </svg>
-          <span>People</span>
-        </label>
-        <input
-          id="people"
-          type="range"
-          min="0"
-          max="200"
-          value="100"
-          step="1"
-          aria-label="Total people on campus"
-          title="People on campus (− or +)"
-        />
-        <output id="total" for="people">100</output>
-      </div>
-      <i></i>
+
       <div class="tools">
-        <button
-          id="view"
-          title="Next view · Low Library, South Lawn, Alma Mater, Low Plaza, College Walk, Above Low, Above Butler, Terrace (V)"
-        >
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M4 10V5l-3 3m3-3 3 3M20 14v5l3-3m-3 3-3-3M4 6c6-4 15-2 16 4M4 14c1 6 10 8 16 4"
-            />
-          </svg>
-          <span>Low Library</span>
-        </button>
+        <div id="cameras">
+          <button
+            id="view"
+            title="Next view · Low Library, South Lawn, Alma Mater, Low Plaza, College Walk, Above Low, Above Butler, Terrace, West Walk (W), East Walk (E), West Steps (Shift+W), East Steps (Shift+E) · Tree Walk, Broadway Gate, Campus Plan, Study Break, Lawn Games · Cycle (V)"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M4 10V5l-3 3m3-3 3 3M20 14v5l3-3m-3 3-3-3M4 6c6-4 15-2 16 4M4 14c1 6 10 8 16 4"
+              />
+            </svg>
+            <span>Low Library</span>
+          </button>
+          <label class="choose" title="Choose a view">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+            <select id="chooseView" aria-label="Choose a view">
+              <optgroup label="College Walk">
+                <option value="8">West Walk · W</option>
+                <option value="9">East Walk · E</option>
+                <option value="10">West Steps · ⇧W</option>
+                <option value="11">East Steps · ⇧E</option>
+                <option value="12">Tree Walk · C</option>
+                <option value="13">Broadway Gate · G</option>
+                <option value="24">Science · North Pylon</option>
+                <option value="25">Letters · South Pylon</option>
+                <option value="26">Through the Gates</option>
+              </optgroup>
+              <optgroup label="Campus">
+                <option value="0" selected>Low Library</option>
+                <option value="1">South Lawn</option>
+                <option value="2">Alma Mater</option>
+                <option value="3">Low Plaza</option>
+                <option value="4">College Walk</option>
+                <option value="5">Above Low</option>
+                <option value="6">Above Butler</option>
+                <option value="7">Terrace</option>
+                <option value="14">Campus Plan · M</option>
+                <option value="15">Study Break · S</option>
+                <option value="16">Lawn Games · P</option>
+                <option value="17">Coffee Cart · K</option>
+                <option value="18">Picnic · I</option>
+                <option value="19">Dog Walk · J</option>
+                <option value="20">Campus Tour · U</option>
+              </optgroup>
+              <optgroup label="Library court">
+                <option value="21">John Jay Hall</option>
+                <option value="22">John Jay Court</option>
+                <option value="23">Butler Entrance</option>
+              </optgroup>
+            </select>
+          </label>
+        </div>
         <i></i>
         <button
           id="run"
@@ -150,7 +282,120 @@
             <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" />
           </svg>
         </button>
+        <button
+          type="button"
+          id="options"
+          title="Settings"
+          aria-label="Settings"
+          aria-controls="drawer"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h6m4 0h8M3 12h10m4 0h4M3 18h3m4 0h11" />
+            <circle cx="11" cy="6" r="2" />
+            <circle cx="15" cy="12" r="2" />
+            <circle cx="8" cy="18" r="2" />
+          </svg>
+        </button>
       </div>
     </nav>
+    <section id="drawer" hidden aria-label="Settings">
+      <header>
+        <strong>Settings</strong>
+        <button id="close" aria-label="Close settings">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></svg>
+        </button>
+      </header>
+      <div id="tabs">
+        <button id="sceneTab" aria-pressed="true">Campus</button>
+        <button id="soundTab" aria-pressed="false">Sound</button>
+      </div>
+      <section id="scenePane">
+        <div class="summary">
+          <b id="term"></b>
+          <div id="routine"></div>
+        </div>
+        <label>
+          Campus date
+          <input type="date" id="date" min="2000-01-01" max="2099-12-31" />
+        </label>
+        <label>
+          Follow campus routines
+          <input type="checkbox" role="switch" id="schedule" checked />
+        </label>
+        <div class="population">
+          <label for="people">People</label>
+          <input
+            id="people"
+            type="range"
+            min="0"
+            max="200"
+            value="100"
+            step="1"
+            aria-label="People on campus"
+          />
+          <output id="total" for="people">100</output>
+        </div>
+        <small id="popHint">Move the slider for a fixed crowd.</small>
+        <hr />
+        <label>
+          Weather
+          <select id="weather">
+            <option value="live">Live in NYC</option>
+            <option value="typical">Typical</option>
+            <option value="clear">Clear</option>
+            <option value="cloudy">Cloudy</option>
+            <option value="rain">Rain</option>
+            <option value="snow">Snow</option>
+          </select>
+        </label>
+        <small id="report" role="status"></small>
+        <label>
+          Campus animals
+          <input type="checkbox" role="switch" id="fauna" checked />
+        </label>
+        <label>
+          Seasonal details
+          <input type="checkbox" role="switch" id="details" checked />
+        </label>
+        <footer>
+          <a
+            href="https://registrar.columbia.edu/content/academic-calendar"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Academic calendar
+          </a>
+          ·
+          <a
+            href="https://open-meteo.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Weather by Open-Meteo
+          </a>
+        </footer>
+      </section>
+      <section id="soundPane" hidden>
+        <label>
+          Spatial audio
+          <input type="checkbox" role="switch" id="sound" />
+        </label>
+        <label>
+          Volume
+          <input type="range" id="level" min="0" max="100" value="42" />
+        </label>
+        <small id="soundHelp">
+          Sound follows your view, the weather and the hour.
+        </small>
+        <hr />
+        <div id="channels"></div>
+        <div id="batch">
+          <button id="all">All on</button>
+          <button id="none">All off</button>
+        </div>
+      </section>
+      <button id="reset" type="button">Reset settings</button>
+    </section>
   </body>
 </html>

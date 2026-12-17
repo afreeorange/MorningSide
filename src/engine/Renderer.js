@@ -1,93 +1,168 @@
-import { seasons } from '../config/seasons.ts';
-import { mul, matrix } from '../engine/math.js';
-import { createGeometry } from './Geometry.js';
-import { buildCampus } from '../campus/Campus.js';
-import { createCrowd } from '../people/Crowd.js';
-import { particles } from '../environment/Particles.js';
-import { lighting } from '../environment/Lighting.js';
-import { cameraFrame } from './Camera.js';
-import { loadTextures } from './Textures.js';
-import { programs } from './Programs.js';
-export function createRenderer(gl, canvas, note, state) {
-  const geo = createGeometry(gl);
-  const { draw } = geo;
-  const { campus, halos, winter, flowers, foliage, litter } = buildCampus(geo);
-  const { people, crowd, cuts, pose, update } = createCrowd(geo);
-  const air = particles(geo);
-  geo.release();
-  const shaders = programs(gl);
-  const { main, depth, sky, glow, loc } = shaders;
-  const { fixed, moving, ready } = loadTextures(gl, shaders, note, () => (state.dirty = true));
-  let lightVP, sun, dusk, night, lamplight, quiet;
-  function shadows(buf, t, objs) {
-    gl.bindFramebuffer(36160, buf.fb);
-    gl.viewport(0, 0, buf.size, buf.size);
-    gl.clear(256);
-    gl.useProgram(depth);
-    gl.uniform1i(loc(depth, 'season'), state.season);
-    gl.uniform1f(loc(depth, 'time'), t);
-    gl.uniformMatrix4fv(loc(depth, 'vp'), false, lightVP);
-    objs.forEach(draw);
-  }
+export function setupRenderer(state) {
+  const {
+    advanceWeather,
+    actors,
+    life,
+    gl,
+    pose,
+    lighting,
+    matrix,
+    mul,
+    shadows,
+    fixed,
+    campus,
+    winter,
+    flowers,
+    foliage,
+    moving,
+    crowd,
+    cast,
+    critters,
+    cartMesh,
+    blanket,
+    canvas,
+    cameraPose,
+    sin,
+    cos,
+    unit,
+    cross,
+    up,
+    max,
+    $,
+    mirrorPass,
+    spatial,
+    uniformWeather,
+    draw,
+    litter,
+    air,
+    glow,
+    halos,
+    strings,
+    wireVAO,
+    lightCount,
+    atmosphere,
+  } = state;
   function render(t) {
-    const { season, minutes, headcount } = state;
-    crowd.count = cuts[headcount];
-    update(t, headcount);
+    advanceWeather(t);
+    actors(t);
+    life(t);
+    gl.activeTexture(33987);
     gl.texSubImage2D(3553, 0, 0, 0, 2, 512, 6408, 5126, pose);
     if (state.refresh) {
-      ({ sun, dusk, night, lamplight, quiet } = lighting(season, minutes));
-      lightVP = matrix([0, 6, 9], mul(sun, -1), 75, 64, true);
-      shadows(fixed, t, [campus, ...(season === 3 ? [winter] : season < 2 ? [flowers, foliage] : [foliage])]);
+      lighting();
+      const wide = state.camera === 14 || state.camera === 5 || state.camera === 6 || state.camera >= 21;
+      state.lightVP = wide
+        ? matrix([0, 6, 12], mul(state.sun, -1), 194, 182, true)
+        : matrix([0, 6, 24], mul(state.sun, -1), 117, 109, true);
+      if (state.camera === 13 || state.camera >= 24)
+        state.lightVP = matrix(
+          [-93.8, 0, 40],
+          mul(state.sun, -1),
+          state.camera === 13 ? 28 : 16,
+          state.camera === 13 ? 24 : 16,
+          true,
+        );
+      else if (state.camera >= 21)
+        state.lightVP = matrix(
+          [state.camera === 23 ? 0 : 62, 9, 133],
+          mul(state.sun, -1),
+          state.camera === 21 ? 78 : 37,
+          state.camera === 21 ? 70 : 36,
+          true,
+        );
+      shadows(fixed, t, [
+        campus,
+        ...(state.season === 3
+          ? state.snow > 0.45
+            ? [winter]
+            : []
+          : state.season < 2
+            ? [flowers, foliage]
+            : [foliage]),
+      ]);
       state.refresh = false;
     }
-    shadows(moving, t, [crowd]);
+    shadows(moving, t, [crowd, cast, critters, cartMesh, blanket]);
     gl.bindFramebuffer(36160, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(16640);
-    const { eye, f, r, u, h, w } = cameraFrame(canvas, state, t);
-    for (let prog of [sky, main]) {
+    const { eye, az, pitch, fov } = cameraPose(t);
+
+    let f = [sin(az) * cos(pitch), sin(pitch), -cos(az) * cos(pitch)],
+      r = unit(cross(f, up)),
+      u = cross(r, f);
+    let aspect = canvas.width / canvas.height,
+      h = (fov * max(1, 0.72 / aspect)) / state.zoom,
+      w = h * aspect;
+    const sceneVP = state.camera === 14 ? matrix(eye, f, w * 285, h * 285, true) : matrix(eye, f, w, h);
+    const conceal = state.camera !== 14 || state.yaw !== 0 || state.tilt !== 0 || state.zoom !== 1;
+    if ($('#plan').hidden !== conceal) $('#plan').hidden = conceal;
+    const level = [0, 2, 3, 10, 11, 15, 19].includes(state.camera)
+      ? -2.16
+      : state.camera === 7 || state.camera === 1
+        ? 2.16
+        : -3.755;
+    mirrorPass(t, eye, f, r, u, w, h, level);
+    spatial(t, eye, r);
+    for (let prog of [state.sky, state.main]) {
       gl.useProgram(prog);
-      gl.uniform1i(loc(prog, 'season'), season);
-      gl.uniform3fv(loc(prog, 'eye'), eye);
-      gl.uniform3fv(loc(prog, 'sun'), sun);
-      gl.uniform1f(loc(prog, 'dusk'), dusk);
-      gl.uniform1f(loc(prog, 'night'), night);
-      gl.uniform1f(loc(prog, 'lamplight'), lamplight);
-      gl.uniform1f(loc(prog, 'quiet'), quiet);
-      gl.uniform1f(loc(prog, 'time'), t);
-      if (prog === sky) {
-        gl.uniformMatrix3fv(loc(sky, 'axes'), false, [...mul(r, w), ...mul(u, h), ...f]);
+      uniformWeather(prog);
+      gl.uniform1f(state.loc(prog, 'mirrorPass'), 0);
+      gl.uniform1f(state.loc(prog, 'wetness'), state.readyMirror && state.pref.details ? state.wet : 0);
+      gl.uniform1f(state.loc(prog, 'waterline'), level);
+      gl.uniform3fv(state.loc(prog, 'viewport'), [canvas.width, canvas.height, 0]);
+      gl.uniform1f(state.loc(prog, 'plan'), state.camera === 14 ? 1 : 0);
+      gl.uniform1i(state.loc(prog, 'season'), state.season);
+      gl.uniform3fv(state.loc(prog, 'eye'), eye);
+      gl.uniform3fv(state.loc(prog, 'sun'), state.sun);
+      gl.uniform1f(state.loc(prog, 'dusk'), state.dusk);
+      gl.uniform1f(state.loc(prog, 'night'), state.night);
+      gl.uniform1f(state.loc(prog, 'lamplight'), state.lamplight);
+      gl.uniform1f(state.loc(prog, 'quiet'), state.quiet);
+      gl.uniform1f(state.loc(prog, 'time'), t);
+      if (prog === state.sky) {
+        gl.uniformMatrix3fv(state.loc(state.sky, 'axes'), false, [...mul(r, w), ...mul(u, h), ...f]);
         gl.bindVertexArray(null);
         gl.drawArrays(4, 0, 3);
       } else {
-        const palette = seasons[season];
-        gl.uniform3fv(loc(main, 'lawn'), palette.lawn);
-        gl.uniform3fv(loc(main, 'leafShade'), palette.leafShade);
-        gl.uniform3fv(loc(main, 'leafLight'), palette.leafLight);
-        gl.uniformMatrix4fv(loc(main, 'vp'), false, matrix(eye, f, w, h));
-        gl.uniformMatrix4fv(loc(main, 'lightVP'), false, lightVP);
+        gl.uniformMatrix4fv(state.loc(state.main, 'vp'), false, sceneVP);
+        gl.uniformMatrix4fv(state.loc(state.main, 'lightVP'), false, state.lightVP);
         draw(campus);
+        draw(cartMesh);
+        draw(blanket);
         draw(crowd);
-        if (season === 3) draw(winter);
-        else draw(foliage);
-        if (season < 2) draw(flowers);
-        if (season === 0 || season === 2) draw(litter);
+        draw(cast);
+        draw(critters);
+        if (state.season === 3) {
+          if (state.snow > 0.45) draw(winter);
+        } else draw(foliage);
+        if (state.season < 2) draw(flowers);
+        if (state.pref.details && (state.season === 0 || state.season === 2)) draw(litter);
         draw(air);
-        if (lamplight > 0.001) {
+        if (state.lamplight > 0.001) {
           gl.useProgram(glow);
-          gl.uniform1f(loc(glow, 'lamplight'), lamplight);
-          gl.uniform1f(loc(glow, 'quiet'), quiet);
-          gl.uniformMatrix4fv(loc(glow, 'vp'), false, matrix(eye, f, w, h));
-          gl.uniformMatrix3fv(loc(glow, 'axes'), false, [...r, ...u, ...f]);
+          gl.uniform1f(state.loc(glow, 'lamplight'), state.lamplight);
+          gl.uniform1f(state.loc(glow, 'quiet'), state.quiet);
+          gl.uniformMatrix4fv(state.loc(glow, 'vp'), false, sceneVP);
+          gl.uniformMatrix3fv(state.loc(glow, 'axes'), false, [...r, ...u, ...f]);
           gl.enable(3042);
           gl.blendFunc(1, 1);
           gl.depthMask(false);
           draw(halos);
+          if (state.season === 3) {
+            gl.useProgram(strings);
+            gl.uniformMatrix4fv(state.loc(strings, 'vp'), false, sceneVP);
+            gl.uniform1f(state.loc(strings, 'pixels'), canvas.height / (2 * h));
+            gl.uniform1f(state.loc(strings, 'power'), state.lamplight);
+            gl.bindVertexArray(wireVAO);
+            gl.drawArrays(0, 0, lightCount);
+          }
           gl.depthMask(true);
           gl.disable(3042);
         }
       }
     }
+    atmosphere(t, eye, f, h, sceneVP);
   }
-  return { render, ready, capacity: people.length };
+  Object.assign(state, { render });
 }

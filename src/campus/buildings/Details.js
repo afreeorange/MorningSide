@@ -1,7 +1,10 @@
-import { PI, T, cos, sin, pick, color, sides } from '../../engine/math.js';
-import { stone, trim, base, glass } from '../../config/colors.ts';
-export function buildingDetails(geo) {
-  const { face, box, tube, cyl, oval, bead } = geo;
+import { stone } from '../../config/colors.ts';
+import { trim } from '../../config/colors.ts';
+import { base } from '../../config/colors.ts';
+import { glass } from '../../config/colors.ts';
+export function setupDetails(state) {
+  const { box, pick, PI, sin, cos, tube, cyl, T, face, color, sides, oval } = state;
+  // McKim's portico and drum
   function cornice(w, d, z, y) {
     for (let [h, r, t, c] of [
       [0, 0, 0.54, stone],
@@ -23,6 +26,10 @@ export function buildingDetails(geo) {
     if (detail) {
       for (let k of [-0.22, 0.15]) box(x, y + k * h, z + 0.21, w, 0.08, 0.06, 0xa19889);
     }
+  }
+  function bead(x, y, z, w, h, d, c, m = 0) {
+    // Small flat mouldings don't need rounded corners.
+    box(x, y, z, w, h, d, c, m === 0 ? 26 : m);
   }
   function spiral(x, y, z, s, rad, c, detail = 24) {
     let last;
@@ -67,65 +74,5 @@ export function buildingDetails(geo) {
         oval(x + side * (0.05 + q * 0.089), y + h - 0.488, z + 0.727, 0.043, 0.108, 0.067, trim, 6, 26, 4);
     }
   }
-  function arch(x, y, z, w, c) {
-    for (let j = 0; j < 30; j++) {
-      const p = (i, r, d) => [x + cos((i * PI) / 30) * r, y + sin((i * PI) / 30) * r, z + d];
-      face([x, y, z], p(j, w, 0), p(j + 1, w, 0), null, glass, 3, [0, 0, 1]);
-      for (let [a, b, d, stoneColor] of [
-        [w, w + 0.17, 0.11, base],
-        [w + 0.17, w + 0.51, 0.14, c],
-        [w + 0.51, w + 0.59, 0.21, trim],
-      ])
-        face(p(j, a, d), p(j, b, d), p(j + 1, b, d), p(j + 1, a, d), stoneColor, 26, [0, 0, 1]);
-    }
-    for (let i of [-1, 0, 1]) {
-      let u = i * 0.48 * w,
-        h = Math.sqrt(w * w - u * u);
-      bead(x + u, y + h * 0.5, z + 0.04, 0.084, h, 0.08, 0x796952);
-    }
-    bead(x, y + w + 0.31, z + 0.254, 0.513, 0.85, 0.245, trim);
-  }
-  // Campus halls and copper mansard roofs
-  function roof(w, z, t, d) {
-    const copper = 0x65938b;
-    for (let s of sides) {
-      face(
-        [-w / 2, t, z + (s * d) / 2],
-        [w / 2, t, z + (s * d) / 2],
-        [w / 2 - 3, t + 2.7, z + s * (d / 2 - 3.5)],
-        [-w / 2 + 3, t + 2.7, z + s * (d / 2 - 3.5)],
-        copper,
-        26,
-        [0, 0.79, 0.61 * s],
-      );
-      face(
-        [(s * w) / 2, t, z - d / 2],
-        [(s * w) / 2, t, z + d / 2],
-        [s * (w / 2 - 3), t + 2.7, z + d / 2 - 3.5],
-        [s * (w / 2 - 3), t + 2.7, z - d / 2 + 3.5],
-        copper,
-        26,
-        [s * 0.67, 0.74, 0],
-      );
-      for (let j = -12; j <= 12; j++)
-        tube(
-          [j, t, z + (s * d) / 2],
-          [j, t + 2.72, z + s * (d / 2 - 3.5)],
-          0.039,
-          0.04,
-          0x427b76,
-          4,
-          26,
-          false,
-        );
-    }
-    bead(0, t + 2.7, z, w - 6, 0.152, d - 7, 0x78958b);
-    for (let i = -2; i <= 2; i++) {
-      bead(i * 5.22, t + 0.83, z + d / 2 - 1.76, 1.7, 1.32, 1.38, 0x416e67);
-      bead(i * 5.22, t + 1.527, z + d / 2 - 1.66, 1.95, 0.16, 1.62, 0x6e9e91);
-      bead(i * 5.22, t + 0.972, z + d / 2 - 1.046, 1.33, 0.784, 0.122, glass, 3);
-    }
-  }
-
-  return { cornice, windowBay, spiral, column, arch, roof };
+  Object.assign(state, { cornice, windowBay, bead, spiral, column });
 }

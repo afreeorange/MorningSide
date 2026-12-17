@@ -1,7 +1,7 @@
-import { PI, T, cos, sin, abs, max, min, add, sub, mul, cross, unit, up, color } from '../engine/math.js';
-import { base } from '../config/colors.ts';
-export function createGeometry(gl) {
+export function setupGeometry(state) {
+  const { cos, sin, unit, cross, sub, color, abs, min, max, up, T, add, mul, PI, gl } = state;
   // Vertices store world position, normal, pigment, surface and optional joint ID.
+  let buildingZ = 0;
   let data = new Float32Array(11 * 3 * 120000),
     idx = 0,
     part = 0,
@@ -18,7 +18,7 @@ export function createGeometry(gl) {
       s = sin(turn);
     data[idx++] = off[0] + scale * (k * p[0] + s * p[2]);
     data[idx++] = off[1] + scale * p[1];
-    data[idx++] = off[2] + scale * (k * p[2] - s * p[0]);
+    data[idx++] = buildingZ + off[2] + scale * (k * p[2] - s * p[0]);
     data[idx++] = k * n[0] + s * n[2];
     data[idx++] = n[1];
     data[idx++] = k * n[2] - s * n[0];
@@ -49,7 +49,7 @@ export function createGeometry(gl) {
         b = sin(turn),
         X = off[0] + scale * (a * x + b * z),
         Y = off[1] + scale * y,
-        Z = off[2] + scale * (a * z - b * x);
+        Z = buildingZ + off[2] + scale * (a * z - b * x);
       let u = sin(++roomID * 86.713) * 43758.5453;
       u -= Math.floor(u);
       if (abs(X) < 31 && (Z < 0 || Z > 102)) u = 0.26 + 0.74 * u;
@@ -260,66 +260,58 @@ export function createGeometry(gl) {
   function draw(o) {
     if (!o.count) return;
     gl.bindVertexArray(o.vao);
-    gl.drawElements(4, o.count, 5125, 0);
+    if (o.stream) gl.drawArrays(4, 0, o.count);
+    else gl.drawElements(4, o.count, 5125, 0);
   }
-  function bead(x, y, z, w, h, d, c, m = 0) {
-    // Small flat mouldings don't need rounded corners.
-    box(x, y, z, w, h, d, c, m === 0 ? 26 : m);
-  }
-  function torus(x, y, z, r, q, c, n = 28, m = 26) {
-    for (let i = 0; i < n; i++) {
-      const at = (j) => [x + r * sin((T * j) / n), y, z + r * cos((T * j) / n)];
-      tube(at(i), at(i + 1), q, q, c, 6, m, false);
-    }
-  }
-  return {
-    point,
-    face,
-    box,
-    tube,
-    cyl,
-    lathe,
-    smoothQuad,
-    oval,
-    cushion,
-    mesh,
-    draw,
-    rooms,
-    bead,
-    torus,
-    bulbs: [],
-    flowerbeds: [],
-    crowns: [],
-    frosted: [],
-    get idx() {
-      return idx;
+  Object.assign(state, { point, face, rooms, box, tube, cyl, lathe, smoothQuad, oval, cushion, mesh, draw });
+  Object.defineProperties(state, {
+    buildingZ: {
+      get: () => buildingZ,
+      set: (value) => {
+        buildingZ = value;
+      },
     },
-    release() {
-      data = null;
+    data: {
+      get: () => data,
+      set: (value) => {
+        data = value;
+      },
     },
-    get turn() {
-      return turn;
+    idx: {
+      get: () => idx,
+      set: (value) => {
+        idx = value;
+      },
     },
-    set turn(v) {
-      turn = v;
+    part: {
+      get: () => part,
+      set: (value) => {
+        part = value;
+      },
     },
-    get off() {
-      return off;
+    off: {
+      get: () => off,
+      set: (value) => {
+        off = value;
+      },
     },
-    set off(v) {
-      off = v;
+    scale: {
+      get: () => scale,
+      set: (value) => {
+        scale = value;
+      },
     },
-    get scale() {
-      return scale;
+    turn: {
+      get: () => turn,
+      set: (value) => {
+        turn = value;
+      },
     },
-    set scale(v) {
-      scale = v;
+    roomID: {
+      get: () => roomID,
+      set: (value) => {
+        roomID = value;
+      },
     },
-    get part() {
-      return part;
-    },
-    set part(v) {
-      part = v;
-    },
-  };
+  });
 }

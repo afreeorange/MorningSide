@@ -1,5 +1,5 @@
-export function makeHalos(geo) {
-  const { point, mesh, rooms, bulbs } = geo;
+export function setupHalos(state) {
+  const { bulbs, point, rooms, wallLights, mesh } = state;
   for (let [x, y, z] of bulbs) {
     for (let [u, v] of [
       [-1, -1],
@@ -24,5 +24,16 @@ export function makeHalos(geo) {
       point([x + nz * dx, y + b * (h * 0.64 + 1.04), z - nx * dx], [a, b, 1 + u], [1, 0.64, 0.21], 17);
     }
   }
-  return mesh();
+  for (const [x, y, z, k] of wallLights)
+    for (const [u, v] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [1, 1],
+      [-1, 1],
+      [-1, -1],
+    ])
+      point([x, y, z], [u, v, -k], [1, 0.55, 0.15], 17);
+  const halos = mesh();
+  Object.assign(state, { halos });
 }

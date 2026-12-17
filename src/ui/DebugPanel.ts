@@ -8,7 +8,7 @@ import { rendering } from '../config/rendering.ts';
 type App = NonNullable<ReturnType<typeof start>>;
 
 // Runtime controls only. Geometry, wardrobe, and tree settings require rebuilding the mesh.
-export function attachPanel({ state, controls, capacity }: App) {
+export function attachPanel(state: App) {
   const panel = new GUI({ title: 'Campus studio', width: 270 });
   const talk = population.talking;
   const invalidate = () => {
@@ -18,13 +18,13 @@ export function attachPanel({ state, controls, capacity }: App) {
   panel.onChange(invalidate);
   const crowd = {
     get count() {
-      return state.headcount;
+      return state.dayState.current;
     },
     set count(value: number) {
-      controls.settings(state.season, value);
+      state.setCrowd(value);
     },
   };
-  panel.add(crowd, 'count', 0, capacity, 1).name('People').listen();
+  panel.add(crowd, 'count', 0, 200, 1).name('People').listen();
   panel.add(cameraOptions, 'drift', 0, 2, 0.01).name('Camera drift');
   panel.add(lightingOptions, 'lampIntensity', 0, 2, 0.01).name('Window glow');
   panel.add(rendering, 'fps', 10, 60, 1).name('Frame limit');
@@ -76,7 +76,7 @@ export function attachPanel({ state, controls, capacity }: App) {
   panel.add(actions, 'exportPreset').name('Export settings');
   panel.add(actions, 'importPreset').name('Import settings');
   window.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey && !(e.target instanceof HTMLInputElement))
+    if (e.key.toLowerCase() === 'h' && !e.metaKey && !e.ctrlKey && !(e.target instanceof HTMLInputElement))
       panel.show(panel._hidden);
   });
 }

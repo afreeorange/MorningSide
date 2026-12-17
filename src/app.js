@@ -1,29 +1,144 @@
-import { createState } from "./ui/Settings.js";
-import { installControls } from "./ui/Controls.js";
-import { createRenderer } from "./engine/Renderer.js";
-import { startAnimation } from "./engine/Animation.js";
+import { setupContext } from './engine/Context.js';
+import { setupClock } from './engine/Clock.js';
+import { setupCalendar } from './environment/Calendar.js';
+import { setupWeather } from './environment/Weather.js';
+import { setupMath3D } from './engine/Math3D.js';
+import { setupGeometry } from './engine/Geometry.js';
+import { setupLowSteps } from './campus/grounds/LowSteps.js';
+import { setupDetails } from './campus/buildings/Details.js';
+import { setupLowLibrary } from './campus/buildings/LowLibrary.js';
+import { setupButlerLibrary } from './campus/buildings/ButlerLibrary.js';
+import { setupLandscape } from './campus/grounds/Landscape.js';
+import { setupBench } from './campus/furniture/Bench.js';
+import { setupCollegeWalk } from './campus/grounds/CollegeWalk.js';
+import { setupAcademicHalls } from './campus/buildings/AcademicHalls.js';
+import { setupSkyline } from './campus/buildings/Skyline.js';
+import { setupUpperCampus } from './campus/buildings/UpperCampus.js';
+import { setupAlmaMater } from './campus/landmarks/AlmaMater.js';
+import { setupLamps } from './campus/furniture/Lamps.js';
+import { setupFountain } from './campus/landmarks/Fountain.js';
+import { setupLowPlaza } from './campus/grounds/LowPlaza.js';
+import { setupTerrace } from './campus/grounds/Terrace.js';
+import { setupButlerRoof } from './campus/buildings/ButlerRoof.js';
+import { setupSouthLawn } from './campus/grounds/SouthLawn.js';
+import { setupRooftops } from './campus/buildings/Rooftops.js';
+import { setupStreets } from './campus/grounds/Streets.js';
+import { setupEastGate } from './campus/landmarks/EastGate.js';
+import { setupTrees } from './environment/Trees.js';
+import { setupGroves } from './environment/Groves.js';
+import { setupMasonry } from './campus/buildings/Masonry.js';
+import { setupSconces } from './campus/furniture/Sconces.js';
+import { setupInscriptions } from './campus/landmarks/Inscriptions.js';
+import { setupBuellHall } from './campus/buildings/BuellHall.js';
+import { setupEarlHall } from './campus/buildings/EarlHall.js';
+import { setupStPaulsChapel } from './campus/buildings/StPaulsChapel.js';
+import { setupJohnJayHall } from './campus/buildings/JohnJayHall.js';
+import { setupEntrances } from './campus/furniture/Entrances.js';
+import { setupStonework } from './campus/broadway/Stonework.js';
+import { setupSculptures } from './campus/broadway/Sculptures.js';
+import { setupPylons } from './campus/broadway/Pylons.js';
+import { setupIronwork } from './campus/broadway/Ironwork.js';
+import { setupBooth } from './campus/broadway/Booth.js';
+import { setupFacades } from './campus/broadway/Facades.js';
+import { setupPlanting } from './campus/broadway/Planting.js';
+import { setupCampus } from './campus/Campus.js';
+import { setupHalos } from './environment/Halos.js';
+import { setupWinter } from './environment/Winter.js';
+import { setupFlowers } from './environment/Flowers.js';
+import { setupFoliage } from './environment/Foliage.js';
+import { setupPerson } from './people/Person.js';
+import { setupRoster } from './people/Roster.js';
+import { setupProps } from './people/Props.js';
+import { setupActivities } from './people/Activities.js';
+import { setupNavigation } from './people/Navigation.js';
+import { setupConversations } from './people/Conversations.js';
+import { setupSimulation } from './people/Simulation.js';
+import { setupParticles } from './environment/Particles.js';
+import { setupAnimals } from './environment/Animals.js';
+import { setupPrograms } from './engine/Programs.js';
+import { setupTextures } from './engine/Textures.js';
+import { setupReflections } from './engine/Reflections.js';
+import { setupAtmosphere } from './engine/Atmosphere.js';
+import { setupLighting } from './environment/Lighting.js';
+import { setupViewState } from './engine/ViewState.js';
+import { setupSpatialAudio } from './audio/SpatialAudio.js';
+import { setupCamera } from './engine/Camera.js';
+import { setupRenderer } from './engine/Renderer.js';
+import { setupAnimation } from './engine/Animation.js';
+import { setupControls } from './ui/Controls.js';
+
+// Build the static geometry in drawing order before starting animation.
 export function start() {
-  const $ = (s) => document.querySelector(s),
-    canvas = $("canvas"),
-    note = $("#note");
-  window.onerror = (msg, url, line) => {
-    note.hidden = false;
-    note.textContent = msg + " (" + line + ")";
-  };
-  const gl = canvas.getContext("webgl2", {
-    antialias: true,
-    alpha: false,
-    powerPreference: "low-power",
-  });
-  if (!gl) {
-    note.textContent =
-      "This scene needs WebGL 2. Open this file in a current version of Safari or Chrome with hardware acceleration enabled.";
-    $("nav").hidden = true;
-  } else {
-    const state = createState();
-    const renderer = createRenderer(gl, canvas, note, state);
-    const controls = installControls($, canvas, note, state, renderer.capacity);
-    startAnimation(canvas, state, renderer);
-    return { state, controls, capacity: renderer.capacity };
-  }
+  /** @type {Record<string, any>} */
+  const state = {};
+  setupContext(state);
+  if (!state.gl) return;
+  setupClock(state);
+  setupCalendar(state);
+  setupWeather(state);
+  setupMath3D(state);
+  setupGeometry(state);
+  setupLowSteps(state);
+  setupDetails(state);
+  setupLowLibrary(state);
+  setupButlerLibrary(state);
+  setupLandscape(state);
+  setupBench(state);
+  setupCollegeWalk(state);
+  setupAcademicHalls(state);
+  setupSkyline(state);
+  setupUpperCampus(state);
+  setupAlmaMater(state);
+  setupLamps(state);
+  setupFountain(state);
+  setupLowPlaza(state);
+  setupTerrace(state);
+  setupButlerRoof(state);
+  setupSouthLawn(state);
+  setupRooftops(state);
+  setupStreets(state);
+  setupEastGate(state);
+  setupTrees(state);
+  setupGroves(state);
+  setupMasonry(state);
+  setupSconces(state);
+  setupInscriptions(state);
+  setupBuellHall(state);
+  setupEarlHall(state);
+  setupStPaulsChapel(state);
+  setupJohnJayHall(state);
+  setupEntrances(state);
+  setupStonework(state);
+  setupSculptures(state);
+  setupPylons(state);
+  setupIronwork(state);
+  setupBooth(state);
+  setupFacades(state);
+  setupPlanting(state);
+  setupCampus(state);
+  setupHalos(state);
+  setupWinter(state);
+  setupFlowers(state);
+  setupFoliage(state);
+  setupPerson(state);
+  setupRoster(state);
+  setupProps(state);
+  setupActivities(state);
+  setupNavigation(state);
+  setupConversations(state);
+  setupSimulation(state);
+  setupParticles(state);
+  setupAnimals(state);
+  setupPrograms(state);
+  setupTextures(state);
+  setupReflections(state);
+  setupAtmosphere(state);
+  setupLighting(state);
+  setupViewState(state);
+  setupSpatialAudio(state);
+  setupCamera(state);
+  setupRenderer(state);
+  setupAnimation(state);
+  setupControls(state);
+  return state;
 }

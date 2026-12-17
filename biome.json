@@ -1,5 +1,1 @@
-{
-  "formatter": { "indentStyle": "space", "lineWidth": 110 },
-  "html": { "formatter": { "enabled": true } },
-  "javascript": { "formatter": { "quoteStyle": "double" } }
-}
+{"files":{"includes":["**","!!src/assets/**"]},"formatter":{"indentStyle":"space","lineWidth":110},"html":{"formatter":{"enabled":false}},"javascript":{"formatter":{"quoteStyle":"single"}}}

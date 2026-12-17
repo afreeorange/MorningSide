@@ -1,9 +1,12 @@
-import lettering from '../assets/textures/inscriptions.png';
-import sheet0 from '../assets/textures/alma-mater/0.jpg';
-import sheet1 from '../assets/textures/alma-mater/1.jpg';
-import sheet2 from '../assets/textures/alma-mater/2.jpg';
 import { rendering } from '../config/rendering.ts';
-export function loadTextures(gl, { main, depth, loc }, note, invalidate) {
+import inscriptionURL from '../assets/textures/inscriptions.png';
+import alma0 from '../assets/textures/alma-mater/0.jpg';
+import alma1 from '../assets/textures/alma-mater/1.jpg';
+import alma2 from '../assets/textures/alma-mater/2.jpg';
+import benchTexture from '../assets/textures/bench.jpg';
+export function setupTextures(state) {
+  const { gl, note } = state;
+  let loc = (p, s) => gl.getUniformLocation(p, s);
   function texture(i, filter = 9728) {
     gl.activeTexture(33984 + i);
     gl.bindTexture(3553, gl.createTexture());
@@ -49,28 +52,29 @@ export function loadTextures(gl, { main, depth, loc }, note, invalidate) {
         );
       gl.activeTexture(33987);
       pending--;
-      invalidate();
+      state.dirty = true;
     };
     panel.onerror = () => {
       pending--;
       note.textContent = 'Lettering could not load.';
     };
-    panel.src = lettering;
+    panel.src = inscriptionURL;
   }
   texture(3);
   gl.texImage2D(3553, 0, 34836, 2, 512, 0, 6408, 5126, null);
-  gl.useProgram(main);
-  ['baked', 'actors', 'signs', 'motion', 'atlas0', 'atlas1', 'atlas2'].forEach((s, i) =>
-    gl.uniform1i(loc(main, s), i),
+  gl.useProgram(state.main);
+  ['baked', 'actors', 'signs', 'motion', 'atlas0', 'atlas1', 'atlas2', 'benchMap', 'reflected'].forEach(
+    (s, i) => gl.uniform1i(loc(state.main, s), i),
   );
-  gl.useProgram(depth);
-  gl.uniform1i(loc(depth, 'motion'), 3);
+  gl.useProgram(state.depth);
+  gl.uniform1i(loc(state.depth, 'motion'), 3);
   gl.enable(2929);
   gl.depthFunc(515);
   // Load the original JPGs locally. The temporary placeholders keep all sampler units complete.
-  const surfaces = [sheet0, sheet1, sheet2];
-  let pending = 4;
-  for (let i = 0; i < 3; i++) {
+  const surfaces = [alma0, alma1, alma2, benchTexture];
+
+  let pending = 5;
+  for (let i = 0; i < 4; i++) {
     texture(i + 4, 9729);
     gl.texImage2D(3553, 0, 6408, 1, 1, 0, 6408, 5121, new Uint8Array([56, 63, 61, 255]));
     const photo = new Image();
@@ -88,16 +92,30 @@ export function loadTextures(gl, { main, depth, loc }, note, invalidate) {
         );
       gl.activeTexture(33987);
       pending--;
-      invalidate();
+      state.dirty = true;
     };
     photo.onerror = () => {
       pending--;
-      note.textContent = 'A statue texture could not load.';
-      invalidate();
+      note.textContent = 'A stone texture could not load.';
+      state.dirty = true;
     };
     photo.src = surfaces[i];
   }
   loadLettering();
   gl.activeTexture(33987);
-  return { fixed, moving, ready: () => pending === 0 };
+  Object.assign(state, { texture, fixed, moving });
+  Object.defineProperties(state, {
+    loc: {
+      get: () => loc,
+      set: (value) => {
+        loc = value;
+      },
+    },
+    pending: {
+      get: () => pending,
+      set: (value) => {
+        pending = value;
+      },
+    },
+  });
 }

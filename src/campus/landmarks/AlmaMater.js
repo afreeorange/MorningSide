@@ -1,20 +1,19 @@
-import part0 from '../../assets/models/part-0.bin';
-import part1 from '../../assets/models/part-1.bin';
-import part2 from '../../assets/models/part-2.bin';
-import part3 from '../../assets/models/part-3.bin';
-export function almaMater(geo) {
-  const { point, box } = geo;
+import part0URL from '../../assets/models/part-0.bin';
+import part1URL from '../../assets/models/part-1.bin';
+import part2URL from '../../assets/models/part-2.bin';
+import part3URL from '../../assets/models/part-3.bin';
+export function setupAlmaMater(state) {
+  const { point, box } = state;
   // Alma Mater. Four native scan sections, retaining the original UV seams.
   // Only the irregular paving outside the plinth has been cropped.
-  /** @type {Array<[number,number,number,string]>} */
   const bronzeData = [
-    [30075, 158796, 0, part0],
-    [36667, 171795, 1, part1],
-    [4761, 9018, 0, part2],
-    [4921, 10947, 2, part3],
+    [30075, 158796, 0, part0URL.split(',')[1]],
+    [36667, 171795, 1, part1URL.split(',')[1]],
+    [4761, 9018, 0, part2URL.split(',')[1]],
+    [4921, 10947, 2, part3URL.split(',')[1]],
   ];
   for (const [vertices, count, sheet, encoded] of bronzeData) {
-    const src = atob(encoded.split(',')[1]),
+    const src = atob(encoded),
       bytes = new Uint8Array(src.length);
     for (let i = 0; i < src.length; i++) bytes[i] = src.charCodeAt(i);
     const v = new Int16Array(bytes.buffer, 0, 8 * vertices),

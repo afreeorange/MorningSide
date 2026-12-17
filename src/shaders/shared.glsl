@@ -1,7 +1,8 @@
 #version 300 es
 precision highp float;
 uniform vec3 sun,eye;
-uniform float dusk,time,night,lamplight,quiet;
+uniform float dusk,time,night,lamplight,quiet,plan;
+uniform vec3 climate;uniform float detail;
 uniform highp int season;
 out vec4 outColor;
 float hash(vec2 p){

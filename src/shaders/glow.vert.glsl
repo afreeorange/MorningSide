@@ -9,5 +9,5 @@ flat out float lamp;
 void main(){
  uv=corner.xy;
  lamp=corner.z;
- gl_Position=vp*vec4(lamp>0.?pos:pos+axes*vec3(uv*2.31,-.46),1.);
+ gl_Position=vp*vec4(lamp>0.?pos:pos+axes*vec3(uv*2.31*(lamp<0.?-lamp:1.),-.46*(lamp<0.?-lamp:1.)),1.);
 }

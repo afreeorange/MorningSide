@@ -1,41 +1,13 @@
-import { buildingDetails } from '../campus/buildings/Details.js';
-import { landscape } from '../campus/grounds/Landscape.js';
-import { lamps } from '../campus/furniture/Lamps.js';
-import { lowSteps } from '../campus/grounds/LowSteps.js';
-import { lowLibrary } from '../campus/buildings/LowLibrary.js';
-import { butlerLibrary } from '../campus/buildings/ButlerLibrary.js';
-import { southLawn } from '../campus/grounds/SouthLawn.js';
-import { academicHalls } from '../campus/buildings/AcademicHalls.js';
-import { skyline } from '../campus/buildings/Skyline.js';
-import { domedHalls } from '../campus/buildings/EarlHallAndChapel.js';
-import { almaMater } from '../campus/landmarks/AlmaMater.js';
-import { planters } from '../campus/furniture/Planters.js';
-import { lowPlaza } from '../campus/grounds/LowPlaza.js';
-import { upperTerrace } from '../campus/grounds/UpperTerrace.js';
-import { butlerRoof } from '../campus/buildings/ButlerRoof.js';
-import { collegeWalk } from '../campus/grounds/CollegeWalk.js';
-import { rooftops } from '../campus/buildings/Rooftops.js';
-import { plantTrees } from '../environment/Trees.js';
-import { makeHalos } from '../environment/Halos.js';
-import { makeWinter } from '../environment/Winter.js';
-import { makeFoliage } from '../environment/Foliage.js';
-export function buildCampus(geo) {
-  Object.assign(geo, buildingDetails(geo), landscape(geo), lamps(geo));
-  lowSteps(geo);
-  lowLibrary(geo);
-  butlerLibrary(geo);
-  southLawn(geo);
-  academicHalls(geo);
-  skyline(geo);
-  domedHalls(geo);
-  almaMater(geo);
-  planters(geo);
-  lowPlaza(geo);
-  upperTerrace(geo);
-  butlerRoof(geo);
-  collegeWalk(geo);
-  rooftops(geo);
-  plantTrees(geo);
-  const campus = geo.mesh();
-  return { campus, halos: makeHalos(geo), winter: makeWinter(geo), ...makeFoliage(geo) };
+export function setupCampus(state) {
+  const { save, mesh } = state;
+  state.off = save.off;
+  state.turn = save.turn;
+  state.scale = save.scale;
+  state.part = save.part;
+  state.buildingZ = save.buildingZ;
+  state.seed = save.seed;
+  state.roomID = save.roomID;
+
+  const campus = mesh();
+  Object.assign(state, { campus });
 }

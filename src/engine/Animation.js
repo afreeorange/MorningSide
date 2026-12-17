@@ -1,7 +1,6 @@
-import { sqrt, max, min } from '../engine/math.js';
 import { rendering } from '../config/rendering.ts';
-export function startAnimation(canvas, state, { render, ready }) {
-  const loadingNote = document.getElementById('note');
+export function setupAnimation(state) {
+  const { min, sqrt, canvas, max, pollWeather, render, note } = state;
   function resize() {
     let ratio = min(
       devicePixelRatio || 1,
@@ -13,8 +12,10 @@ export function startAnimation(canvas, state, { render, ready }) {
     state.dirty = true;
   }
   function frame(now) {
+    if (state.live && !document.hidden) state.syncCampusClock();
+    if (!document.hidden) pollWeather();
     if (
-      ready() &&
+      !state.pending &&
       !document.hidden &&
       (state.dirty || (state.playing && now - state.last >= 1000 / rendering.fps))
     ) {
@@ -22,15 +23,9 @@ export function startAnimation(canvas, state, { render, ready }) {
       state.last = now;
       render(state.elapsed);
       state.dirty = false;
-      loadingNote.hidden = true;
+      note.hidden = true;
     }
     requestAnimationFrame(frame);
   }
-  document.addEventListener('visibilitychange', () => {
-    state.last = 0;
-    state.dirty = true;
-  });
-  window.onresize = resize;
-  resize();
-  requestAnimationFrame(frame);
+  Object.assign(state, { resize, frame });
 }

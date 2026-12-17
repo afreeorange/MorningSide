@@ -1,10 +1,34 @@
-import { PI, T, cos, sin, sqrt, abs, unit, color, rand, sides } from '../../engine/math.js';
-import { stone, trim, base, patina, glass } from '../../config/colors.ts';
+import { stone } from '../../config/colors.ts';
+import { base } from '../../config/colors.ts';
+import { trim } from '../../config/colors.ts';
 import { campusSettings } from '../../config/campus.ts';
-export function lowLibrary(geo) {
-  const { face, box, tube, cyl, smoothQuad, oval, bead, spiral, column, windowBay, cornice, roof } = geo;
-  // McKim's portico and drum
-  const cfg = campusSettings.low;
+import { glass } from '../../config/colors.ts';
+import { patina } from '../../config/colors.ts';
+export function setupLowLibrary(state) {
+  const {
+    box,
+    cornice,
+    sides,
+    windowBay,
+    PI,
+    column,
+    abs,
+    bead,
+    spiral,
+    T,
+    oval,
+    sin,
+    cos,
+    cyl,
+    face,
+    sqrt,
+    tube,
+    unit,
+    smoothQuad,
+    color,
+    rand,
+  } = state;
+  state.buildingZ = 5;
   box(0, 11.4, -57, 59, 18.48, 29, stone, 2);
   box(0, 11.5, -56, 43, 18.68, 40, stone, 2);
   box(0, 11.4, -57, 32.4, 18.48, 48, stone, 2);
@@ -27,16 +51,16 @@ export function lowLibrary(geo) {
       box(s * (x - 1.18), 12, z + 0.08, 0.58, 12.4, 0.42, trim, 2);
     }
     for (let i = 0; i < 9; i++) {
-      geo.turn = (-s * PI) / 2;
-      geo.off = [s * 16.25, 0, -34 - i * 2.9];
+      state.turn = (-s * PI) / 2;
+      state.off = [s * 16.25, 0, -34 - i * 2.9];
       windowBay(0, 11, 0, 1.6, 6);
-      geo.turn = 0;
-      geo.off = [0, 0, 0];
+      state.turn = 0;
+      state.off = [0, 0, 0];
     }
   }
-  for (let i = 0; i < cfg.columns; i++) {
-    let x = (i - (cfg.columns - 1) / 2) * cfg.spacing;
-    column(x, 5.76, -29.35, cfg.columnHeight);
+  for (let i = 0; i < campusSettings.low.columns; i++) {
+    let x = (i - (campusSettings.low.columns - 1) / 2) * campusSettings.low.spacing;
+    column(x, 5.76, -29.35, campusSettings.low.columnHeight);
     box(x, 11.17, -32.85, 1.07, 10.88, 0.48, 0xcfba9e, 2);
   }
   for (let i = -4; i <= 4; i++) {
@@ -105,11 +129,11 @@ export function lowLibrary(geo) {
 
   const dz = -56;
   function octagon(y, r, h, c) {
-    geo.off = [0, 0, dz];
-    geo.turn = PI / 8;
+    state.off = [0, 0, dz];
+    state.turn = PI / 8;
     cyl(0, y, 0, r, h, c, 8, 2);
-    geo.turn = 0;
-    geo.off = [0, 0, 0];
+    state.turn = 0;
+    state.off = [0, 0, 0];
   }
   octagon(26.98, 18.67, 11.9, stone);
   box(0, 27.08, dz, 16, 11.9, 34.62, stone, 2);
@@ -160,8 +184,8 @@ export function lowLibrary(geo) {
     r > 18 ? octagon(y, r, h, c) : cyl(0, y, dz, r, h, c, 80);
   // A continuous roof balustrade and palmettes wrap the octagonal drum.
   for (let f = -2; f <= 2; f++) {
-    geo.turn = (f * PI) / 4;
-    geo.off = [sin(geo.turn) * 17.995, 0, dz + cos(geo.turn) * 17.995];
+    state.turn = (f * PI) / 4;
+    state.off = [sin(state.turn) * 17.995, 0, dz + cos(state.turn) * 17.995];
     for (let j = -17; j <= 17; j++) {
       let x = j * 0.428;
       bead(x, 32.64, 0.147, 0.25, 0.325, 0.452, stone);
@@ -181,8 +205,8 @@ export function lowLibrary(geo) {
       } else oval(x, 33.4, 0.18, 0.172, 0.144, 0.11, trim, 7, 26, 4);
     }
   }
-  geo.turn = 0;
-  geo.off = [0, 0, 0];
+  state.turn = 0;
+  state.off = [0, 0, 0];
   for (let i = 0; i < 100; i++) {
     let arc = (q, y) => [17.35 * sin((q * T) / 100), y, dz + 17.35 * cos((q * T) / 100)];
     tube(arc(i, 33.79), arc(i, 34.98), 0.028, 0.028, patina, 5, 26, false);
@@ -192,9 +216,9 @@ export function lowLibrary(geo) {
     let a = (i * T) / 76,
       b = (j * PI) / 48;
     return [
-      (cfg.domeRadius + u) * cos(b) * sin(a),
-      34.28 + (cfg.domeHeight + u) * sin(b),
-      dz + (cfg.domeRadius + u) * cos(b) * cos(a),
+      (campusSettings.low.domeRadius + u) * cos(b) * sin(a),
+      34.28 + (campusSettings.low.domeHeight + u) * sin(b),
+      dz + (campusSettings.low.domeRadius + u) * cos(b) * cos(a),
     ];
   };
   for (let i = 0; i < 76; i++)
@@ -203,7 +227,7 @@ export function lowLibrary(geo) {
         b = domePoint(i + 1, j),
         c = domePoint(i + 1, j + 1),
         d = domePoint(i, j + 1);
-      const domeN = (p) => unit([p[0], (p[1] - 34.28) * (cfg.domeRadius / cfg.domeHeight) ** 2, p[2] - dz]);
+      const domeN = (p) => unit([p[0], (p[1] - 34.28) * 3.06, p[2] - dz]);
       smoothQuad(a, b, c, d, domeN(a), domeN(b), domeN(c), domeN(d), color(0xc4bdb1, rand(0.985, 1.015)), 6);
       if (i % 4 === 0)
         face(
@@ -214,5 +238,6 @@ export function lowLibrary(geo) {
           0xcfc9ba,
         );
     }
-  cyl(0, 34.36 + cfg.domeHeight, dz, 1.05, 0.3, 0xb7ac99, 24);
+  cyl(0, 43.86, dz, 1.05, 0.3, 0xb7ac99, 24);
+  state.buildingZ = 0;
 }

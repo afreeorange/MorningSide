@@ -1,5 +1,4 @@
 export const lightingOptions = {
-  initialMinutes: 900,
   duskMinutes: 145,
   nightAfterSunset: 84,
   lampsBeginBeforeSunset: 65,

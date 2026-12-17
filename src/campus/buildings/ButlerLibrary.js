@@ -1,15 +1,36 @@
-import { PI, T, cos, sin, abs, sides } from '../../engine/math.js';
-import { stone, trim, base, iron, patina, glass } from '../../config/colors.ts';
+import { glass } from '../../config/colors.ts';
+import { base } from '../../config/colors.ts';
+import { trim } from '../../config/colors.ts';
+import { stone } from '../../config/colors.ts';
 import { campusSettings } from '../../config/campus.ts';
-export function butlerLibrary(geo) {
-  const { oval, bead, column, arch, windowBay } = geo;
+import { patina } from '../../config/colors.ts';
+export function setupButlerLibrary(state) {
+  const { cos, PI, sin, face, bead, windowBay, sides, abs, oval, T, column } = state;
   // Butler Library, south end of the walk. Local front faces campus north.
-  const cfg = campusSettings.butler;
-  geo.turn = PI;
-  geo.off = [0, -3.78, 105];
+  function arch(x, y, z, w, c) {
+    for (let j = 0; j < 30; j++) {
+      const p = (i, r, d) => [x + cos((i * PI) / 30) * r, y + sin((i * PI) / 30) * r, z + d];
+      face([x, y, z], p(j, w, 0), p(j + 1, w, 0), null, glass, 3, [0, 0, 1]);
+      for (let [a, b, d, stoneColor] of [
+        [w, w + 0.17, 0.11, base],
+        [w + 0.17, w + 0.51, 0.14, c],
+        [w + 0.51, w + 0.59, 0.21, trim],
+      ])
+        face(p(j, a, d), p(j, b, d), p(j + 1, b, d), p(j + 1, a, d), stoneColor, 26, [0, 0, 1]);
+    }
+    for (let i of [-1, 0, 1]) {
+      let u = i * 0.48 * w,
+        h = Math.sqrt(w * w - u * u);
+      bead(x + u, y + h * 0.5, z + 0.04, 0.084, h, 0.08, 0x796952);
+    }
+    bead(x, y + w + 0.31, z + 0.254, 0.513, 0.85, 0.245, trim);
+  }
+  state.turn = PI;
+  state.off = [0, -3.78, 125];
   const ivory = 0xe0d8c9,
     lintel = 0xb6b1a6,
-    umber = 0x926353;
+    umber = 0x926353,
+    butlerSlate = 0x435165;
   bead(0, 3.65, -9.45, 81, 7.3, 19.7, ivory, 2);
   bead(0, 14.13, -10.85, 81, 13.75, 17.5, stone, 2);
   for (let [y, h, w, d, z, c] of [
@@ -66,8 +87,13 @@ export function butlerLibrary(geo) {
         );
     }
   }
-  for (let i = 0; i < cfg.columns; i++)
-    column((i - (cfg.columns - 1) / 2) * cfg.spacing, 7.52, 0.142, cfg.columnHeight);
+  for (let i = 0; i < campusSettings.butler.columns; i++)
+    column(
+      (i - (campusSettings.butler.columns - 1) / 2) * campusSettings.butler.spacing,
+      7.52,
+      0.142,
+      campusSettings.butler.columnHeight,
+    );
   for (let s of sides) bead(s * 29.09, 13.68, -0.82, 3.665, 12.31, 3.399, trim, 2);
   bead(0, 20.408, -0.881, 61.42, 1.799, 3.69, stone, 2);
   bead(0, 20.41, 0.0 + 1.314, 57, 1.2, 0.075, ivory, 7);
@@ -110,12 +136,12 @@ export function butlerLibrary(geo) {
   for (let s of sides) {
     bead(s * 1.659, 3.29, 0.837, 0.52, 4.727, 0.585, trim);
     bead(s * 0.644, 2.6, 0.986, 0.886, 2.42, 0.119, 0x273238, 3);
-    bead(s * 2.473, 3.82, 0.947, 0.087, 2.726, 0.288, iron);
-    bead(s * 2.473, 4.078, 1.153, 0.403, 1, 0.446, 0xffdda2, 13);
   }
   bead(0, 5.914, 0.98, 4.59, 0.462, 0.691, trim);
   bead(0, 6.235, 1.04, 4.893, 0.208, 0.79, stone);
   for (let x = -24; x <= 24; x += 1.45) bead(x, 6.737, 0.687, 0.369, 0.235, 0.459, stone);
-  geo.turn = 0;
-  geo.off = [0, 0, 0];
+  state.turn = 0;
+  state.off = [0, 0, 0];
+
+  Object.assign(state, { arch, ivory, butlerSlate });
 }

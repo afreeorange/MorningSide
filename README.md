@@ -2,9 +2,21 @@
 
 Built to test ChatGPT 6.3 Astra (High). Count me impressed.
 
-## Resources
+## Development
 
-- [ChatGPT Conversation Thread](https://chatgpt.com/c/6b215916-7344-83ea-819b-b1e9a5f6daf8).
+[ChatGPT Conversation Thread](https://chatgpt.com/c/6b215916-7344-83ea-819b-b1e9a5f6daf8) so far. For the next one:
+
+```
+Read README.md, AGENTS.md and CHANGELOG.md to understand the project.
+
+We are currently at v15 of Four Seasons at Columbia. I want to refine the Amsterdam Avenue Gate using the attached architectural references.
+
+Maintain the existing visual aesthetic, campus coordinate system, seasonal behavior, lighting, performance and interface. Preserve all existing viewpoints.
+
+Implement this as v16, test the application, update the changelog and produce a new standalone HTML build.
+```
+
+Package with `python3 scripts/archive.py v16`
 
 ### Models
 

@@ -1,7 +1,8 @@
-import { PI, sin, max, color, rand, sides } from '../../engine/math.js';
-import { trim, iron } from '../../config/colors.ts';
-export function landscape(geo) {
-  const { tube, oval, bead } = geo;
+import { trim } from '../../config/colors.ts';
+import { iron } from '../../config/colors.ts';
+export function setupLandscape(state) {
+  const { bead, sides, max, oval, color, rand, tube, sin, PI } = state;
+  // South Field and College Walk. The narrow lawn runs between two parallel paths.
   function grass(x, z, w, d) {
     bead(x, -3.747, z, w, 0.089, d, 0x658044, 8);
     for (let side of sides) {
@@ -49,6 +50,5 @@ export function landscape(geo) {
         );
     }
   }
-
-  return { grass, hedge, chain };
+  Object.assign(state, { grass, hedge, chain });
 }

@@ -1,10 +1,36 @@
-import { T, cos, sin, add, rand } from '../engine/math.js';
-import { trees } from '../config/vegetation.ts';
-export function plantTrees(geo) {
-  const { tube, crowns, frosted } = geo;
+import { vegetation } from '../config/vegetation.ts';
+export function setupTrees(state) {
+  const { sub, unit, cross, abs, up, PI, T, sin, add, mul, cos, rand, tube } = state;
   // Small groups on the side plots of the two libraries and at the ends of College Walk.
   // Leave the patterned court, broad front steps and South Lawn axis unobstructed.
-  function courtyardTree(x, y, z, h, w, species) {
+  const crowns = [],
+    frosted = [],
+    westSnow = [],
+    westFlowers = [];
+  let originalCrowns;
+  // Lights follow each tapered piece of wood in its own radial frame.
+  const bulbsXYZ = [];
+  function wrapBough(a, b, r0, r1) {
+    const delta = sub(b, a),
+      L = Math.hypot(...delta),
+      axis = unit(delta);
+    const u = unit(cross(axis, abs(axis[1]) < 0.97 ? up : [1, 0, 0])),
+      v = cross(axis, u);
+    const turns = L / (r0 > 0.13 ? 0.133 : r0 > 0.07 ? 0.173 : 0.204);
+    const count = Math.ceil((turns * Math.hypot(PI * (r0 + r1), L / turns)) / 0.103);
+    for (let i = 0; i < count; i++) {
+      const t = i / count,
+        angle = T * turns * t + 0.1 * sin(i * 2.3) + r1 * 42,
+        r = 0.016 + r0 + (r1 - r0) * t;
+      const p = add(add(a, mul(delta, t)), add(mul(u, r * cos(angle)), mul(v, r * sin(angle))));
+      bulbsXYZ.push(...p, 0.79 + 0.18 * sin(i * 312.21 + a[1]) + 0.12 * cos(i * 18.67));
+    }
+  }
+
+  function courtyardTree(x, y, z, h, w, species, strung = false) {
+    h *= vegetation.heightScale;
+    w *= vegetation.radiusScale;
+    strung = strung && vegetation.winterLights;
     const bark = 0x685040,
       twigs = 0x755b47;
     const root = [x, y - 0.043, z],
@@ -14,6 +40,11 @@ export function plantTrees(geo) {
     tube(root, a, 0.026 * h, 0.018 * h, bark, 10);
     tube(a, b, 0.018 * h, 0.015 * h, bark, 8);
     tube(b, c, 0.015 * h, 0.0064 * h, bark, 8);
+    if (strung) {
+      wrapBough(root, a, 0.026 * h, 0.018 * h);
+      wrapBough(a, b, 0.018 * h, 0.015 * h);
+      wrapBough(b, c, 0.015 * h, 0.0064 * h);
+    }
     for (let i = 0; i < 5; i++) {
       const u = i * 1.257;
       tube(
@@ -27,6 +58,7 @@ export function plantTrees(geo) {
     }
     function limb(p, q, r1, r2) {
       tube(p, q, h * r1, h * r2, twigs, 6, 39, false);
+      if (strung && r1 > 0.0038) wrapBough(p, q, h * r1, h * r2);
       if (r1 > 0.0038) frosted.push([p, q, h * r1, h * r2]);
     }
     const angle = rand(0, T);
@@ -67,8 +99,13 @@ export function plantTrees(geo) {
       return rand(-0.225, 0.225);
     }
   }
-  // Low steps viewed north, with slightly different crown heights on each side.
-  for (const tree of trees) {
-    if (tree.enabled) courtyardTree(tree.x, tree.y, tree.z, tree.height, tree.radius, tree.species);
-  }
+  Object.assign(state, { crowns, frosted, westSnow, westFlowers, bulbsXYZ, courtyardTree });
+  Object.defineProperties(state, {
+    originalCrowns: {
+      get: () => originalCrowns,
+      set: (value) => {
+        originalCrowns = value;
+      },
+    },
+  });
 }

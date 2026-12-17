@@ -1,5 +1,7 @@
+// The automatic schedule has priority until you switch it off in Settings.
 export const population = {
-  defaultCount: 100, // 0–200
+  defaultCount: 100,
+  automatic: true,
   walking: { throughSpeed: 1.21, crossMin: 1.17, crossMax: 1.46 },
   talking: {
     enabled: true,
@@ -11,6 +13,22 @@ export const population = {
     nod: 1,
   },
   outfit: { hoodieChance: 0.39, hatChance: 0.24 },
+  hourly: [
+    [0, 13],
+    [3, 4],
+    [5, 7],
+    [6, 19],
+    [7, 44],
+    [8.7, 105],
+    [10, 76],
+    [12.5, 130],
+    [14.4, 99],
+    [16.6, 106],
+    [18.4, 83],
+    [20, 54],
+    [22, 30],
+    [24, 13],
+  ],
 };
 export const wardrobe = {
   coat: [

@@ -1,53 +1,53 @@
-import { sides } from '../../engine/math.js';
-import { stone, trim, iron } from '../../config/colors.ts';
-export function southLawn(geo) {
-  const { cyl, lathe, bead, grass, hedge, chain } = geo;
-  // South Field and College Walk. The narrow lawn runs between two parallel paths.
-  grass(0, 64.6, 8.82, 50.6);
-  bead(0, -3.766, 31.71, 126, 0.033, 4.08, 0x92949a, 34);
-  bead(0, -3.751, 31.62, 15.6, 0.033, 12.22, 0xaaa6a0, 34);
+import { stone } from '../../config/colors.ts';
+import { trim } from '../../config/colors.ts';
+export function setupSouthLawn(state) {
+  const { bead, sides, lamp, grass, hedge, rand } = state;
+  // Long paths and limestone terrace in front of Butler
+  bead(0, -3.744, 115.18, 16.3, 0.077, 10.33, stone, 1);
   for (let s of sides) {
-    grass(s * 21.18, 64.6, 24.47, 50.6);
-    for (let z of [27.84, 35.32]) {
-      grass(s * 29.03, z, 42.1, 2.86);
-      for (let v of [-1, 1]) chain(-20.95, 20.95, s * 29.03, z + v * 1.46);
+    for (let x of [11.662, 18.538]) {
+      bead(s * x, -3.156, 114.123, 6.51, 1.246, 0.633, stone, 2);
+      bead(s * x, -2.499, 114.123, 6.711, 0.171, 0.778, trim, 2);
     }
-    bead(s * 6.79, -3.748, 64.68, 4.14, 0.048, 51.07, 0xbcb4a8, 34);
-    chain(39.34, 89.82, s * 4.63, 0, true);
-    for (let x of [9.33, 32.88]) hedge(x * s, 64.61, 0.69, 50.73, 0.704);
-    for (let z of [39.72, 89.46]) hedge(s * 21.13, z, 23.6, 0.731, 0.63);
-    hedge(s * 22, 96, 28, 0.85, 0.93);
-    for (let z of [41.06, 89.18]) {
-      for (let x of [9.4, 32.8]) bead(s * x, -3.375, z, 0.967, 0.799, 1.055, stone, 2);
-    }
-    for (let j = 0; j < 2; j++) {
-      let x = s * (19.5 + 9.5 * j),
-        z = 38.4;
-      for (let t of sides) bead(x + t * 3.71, -3.18, z, 1.06, 1.29, 1.05, stone, 2);
-      for (let y of [-3.62, -2.705]) bead(x, y, z, 7.97, 0.235, 0.827, trim);
-      for (let k = -7; k <= 7; k++)
-        lathe(
-          x + 0.427 * k,
-          -3.52,
-          z,
-          [
-            [0, 0.14],
-            [0.156, 0.14],
-            [0.4, 0.065],
-            [0.58, 0.132],
-            [0.73, 0.123],
-          ],
-          stone,
-          8,
-          26,
-        );
-    }
-    for (let z of [38, 52, 68, 81]) {
-      let x = s * 35.55;
-      for (let j = 0; j < 4; j++) bead(x + 0.142 * j * s, -3.363, z, 0.121, 0.082, 2.49, 0x8b5132);
-      for (let j = 0; j < 3; j++) bead(x + s * 0.54, -3.142 + 0.154 * j, z, 0.1, 0.123, 2.49, 0x895132);
-      for (let k of sides) bead(x + s * 0.251, -3.555, z + k * 0.88, 0.506, 0.429, 0.085, iron);
+    for (let j = 0; j < 3; j++) lamp(s * 8.28, -3.755, 111.116 + j * 4.58);
+    for (let k = 0; k < 2; k++) {
+      const x = s * (18 + 14 * k);
+      bead(x, -3.71, 119.54, 12.2, 0.124, 4.72, 0x548438, 8);
     }
   }
-  for (let i = 0; i < 3; i++) cyl(0, -3.69 + i * 0.135, 38.52, 1.71 - i * 0.273, 0.14, stone, 48, 2);
+
+  for (const s of sides) {
+    grass(s * 46.7, 84.8, 17.3, 27.8);
+    grass(s * 65.37, 84.8, 15.4, 27.8);
+    bead(36.08 * s, -3.769, 101.35, 3.78, 0.042, 98, 0xa55d49, 41);
+    bead(56.4 * s, -3.769, 84.8, 2.04, 0.042, 31, 0xa55d49, 41);
+    bead(56 * s, -3.767, 100.75, 39, 0.043, 3.43, 0xa55d49, 41);
+    grass(s * 46.41, 108, 16.65, 10.7);
+    grass(s * 65.37, 108, 15.4, 10.7);
+  }
+  state.buildingZ = 20;
+
+  bead(-51.91, 2.632, 108.37, 19.78, 12.83, 23.643, 0xaaa89c, 2);
+  bead(-51.6, 2.294, 96.48, 18.914, 10.678, 0.345, 0x27474d);
+  bead(-51.92, 9.281, 108.37, 20.2, 0.672, 23.96, trim, 2);
+  bead(-53.018, 10.291, 113, 17.841, 1.516, 13.78, 0xa39988);
+  for (let i = 0; i < 13; i++) {
+    bead(-60.49 + 1.484 * i, 2.36, 96.223, 0.102, 10.769, 0.121, 0x647c7e);
+    if (i % 2 === 0)
+      for (let j = 0; j < 3; j++)
+        bead(-60.34 + 1.484 * i, 9.772, 98.31 + j * 2.27, 1.445, 0.254, 1.731, 0x768896);
+  }
+  for (let i = 0; i < 7; i++) bead(-51.596, -2.41 + 1.56 * i, 96.199, 18.86, 0.134, 0.127, 0x819593);
+  state.buildingZ = 0;
+  grass(49.8, 120.72, 15.4, 10.45);
+  grass(67.4, 119.7, 14.4, 9.4);
+  hedge(57.41, 120.72, 0.47, 10.45, 0.58);
+  for (let j = 0; j < 12; j++) rand(); // Preserve the garden seed after shortening the hedge.
+  for (const s of sides) bead(s * 35.84, -3.763, 54.6, 4.4, 0.042, 5.76, 0xbba993, 34);
+
+  for (let s of sides) {
+    // Side walks along the edge of the library courts.
+    for (let z of [72.42, 96.89, 111.3]) lamp(s * 37.666, -3.75, z);
+    for (let x of [41.43, 54.5, 67.8, 81, 93.3]) lamp(s < 0 && x === 93.3 ? -88.93 : x * s, -3.78, 35.36);
+  }
 }
