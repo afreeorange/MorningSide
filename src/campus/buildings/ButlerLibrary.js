@@ -29,7 +29,7 @@ export function setupButlerLibrary(state) {
   state.off = [0, -3.78, 125];
   const ivory = 0xe0d8c9,
     lintel = 0xb6b1a6,
-    umber = 0x926353,
+    umber = 0x995446,
     butlerSlate = 0x435165;
   bead(0, 3.65, -9.45, 81, 7.3, 19.7, ivory, 2);
   bead(0, 14.13, -10.85, 81, 13.75, 17.5, stone, 2);
@@ -49,7 +49,7 @@ export function setupButlerLibrary(state) {
   for (let s of sides) {
     let x = 36 * s;
     bead(31.87 * s, 13.87, -0.65, 1.811, 13.02, 2.76, ivory, 2);
-    bead(x, 13.74, -0.72, 6.51, 12.37, 2.59, umber, 9);
+    bead(x, 13.74, -0.72, 6.51, 12.37, 2.59, umber, 48);
     bead(39.89 * s, 13.74, -0.534, 1.65, 12.37, 2.587, trim, 2);
     bead(x, 16.92, 0.68, 6.72, 0.231, 0.46, ivory);
     for (let a of sides) {
@@ -65,7 +65,7 @@ export function setupButlerLibrary(state) {
   for (let i = -7; i <= 7; i++) {
     let x = i * 3.68;
     bead(x, 14.63, -1.92, 3.65, 9.97, 0.235, 0x1b2533, 3);
-    for (let j = -2; j <= 2; j++) bead(x + j * 0.705, 14.63, -1.72, 0.059, 10, 0.12, 0x514e48);
+    for (let j = -2; j <= 2; j++) bead(x + j * 0.736, 14.63, -1.72, 0.059, 10, 0.12, 0x766855);
     for (let j = 0; j < 13; j++) bead(x, 9.745 + j * 0.811, -1.76, 3.67, 0.067, 0.16, 0x56534b);
     bead(x, 8.72, -1.54, 3.666, 2.36, 0.957, stone);
     bead(x, 9.856, -1.46, 3.68, 0.193, 1.18, trim);
@@ -96,7 +96,7 @@ export function setupButlerLibrary(state) {
     );
   for (let s of sides) bead(s * 29.09, 13.68, -0.82, 3.665, 12.31, 3.399, trim, 2);
   bead(0, 20.408, -0.881, 61.42, 1.799, 3.69, stone, 2);
-  bead(0, 20.41, 0.0 + 1.314, 57, 1.2, 0.075, ivory, 7);
+  bead(0, 20.41, 1.314, 57, 1.2, 0.075, ivory, 7);
   for (let [y, w, c] of [
     [19.56, 1.274, trim],
     [19.845, 1.184, lintel],

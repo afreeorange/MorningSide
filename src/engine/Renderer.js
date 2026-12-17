@@ -54,7 +54,12 @@ export function setupRenderer(state) {
       state.lightVP = wide
         ? matrix([0, 6, 12], mul(state.sun, -1), 194, 182, true)
         : matrix([0, 6, 24], mul(state.sun, -1), 117, 109, true);
-      if (state.camera === 13 || state.camera >= 24)
+      if (state.camera >= 27) {
+        const lerner = state.camera <= 28;
+        const focus = lerner ? [-65, 7, 120] : [0, 10, 127];
+        const span = lerner ? 43 : 58;
+        state.lightVP = matrix(focus, mul(state.sun, -1), span, span, true);
+      } else if (state.camera === 13 || state.camera >= 24)
         state.lightVP = matrix(
           [-93.8, 0, 40],
           mul(state.sun, -1),
@@ -139,6 +144,7 @@ export function setupRenderer(state) {
         if (state.season < 2) draw(flowers);
         if (state.pref.details && (state.season === 0 || state.season === 2)) draw(litter);
         draw(air);
+        state.drawAtriumGlass();
         if (state.lamplight > 0.001) {
           gl.useProgram(glow);
           gl.uniform1f(state.loc(glow, 'lamplight'), state.lamplight);

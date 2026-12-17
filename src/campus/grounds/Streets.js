@@ -44,7 +44,7 @@ export function setupStreets(state) {
   for (const s of sides)
     for (let j = -23; j <= 23; j++) bead(4 * j, -3.661, 169.1 + s * 2.76, 2.2, 0.023, 0.115, 0xe6d7b6);
   // Rear Butler stacks, stepped setbacks and parapet enclosing the service court.
-  bead(0, 6.39, 153.26, 80.94, 20.38, 18.16, stone, 10);
+  bead(0, 6.39, 153.26, 80.94, 20.38, 18.16, stone, 2);
   bead(0, 16.68, 153.26, 81.38, 0.398, 18.44, trim);
   bead(0, 18.72, 154.78, 63.22, 4.87, 14.01, ivory, 2);
   bead(0, 21.68, 154.34, 57.26, 8.27, 8.29, stone, 2);

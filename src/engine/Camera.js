@@ -157,6 +157,18 @@ export function setupCamera(state) {
       pitch = 0.068 + state.tilt;
       fov = 0.348;
     }
+    if (state.camera >= 27 && state.camera <= 30) {
+      const [x, y, z, tx, ty, tz, lens] = [
+        [-49, 3.9, 83, -65.5, 6.3, 116, 0.442],
+        [-33, -1.84, 108, -46.6, 2.8, 118, 0.535],
+        [0, 4.4, 65, 0, 9, 125, 0.497],
+        [-29, 8.5, 107, -16, 10.6, 125, 0.451],
+      ][state.camera - 27];
+      eye = [x + 0.43 * drift, y, z];
+      az = Math.atan2(tx - eye[0], z - tz) + state.yaw;
+      pitch = Math.atan2(ty - y, Math.hypot(tx - eye[0], z - tz)) + state.tilt;
+      fov = lens * max(1, 1.47 / max(0.85, canvas.width / canvas.height));
+    }
     return { eye, az, pitch, fov };
   }
   Object.assign(state, { cameraPose });

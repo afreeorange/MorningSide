@@ -33,6 +33,8 @@ import { setupBuellHall } from './campus/buildings/BuellHall.js';
 import { setupEarlHall } from './campus/buildings/EarlHall.js';
 import { setupStPaulsChapel } from './campus/buildings/StPaulsChapel.js';
 import { setupJohnJayHall } from './campus/buildings/JohnJayHall.js';
+import { setupLernerHall, setupAtriumGlass } from './campus/buildings/LernerHall.js';
+import { setupButlerDetails } from './campus/buildings/ButlerDetails.js';
 import { setupEntrances } from './campus/furniture/Entrances.js';
 import { setupStonework } from './campus/broadway/Stonework.js';
 import { setupSculptures } from './campus/broadway/Sculptures.js';
@@ -107,6 +109,8 @@ export function start() {
   setupEarlHall(state);
   setupStPaulsChapel(state);
   setupJohnJayHall(state);
+  setupLernerHall(state);
+  setupButlerDetails(state);
   setupEntrances(state);
   setupStonework(state);
   setupSculptures(state);
@@ -116,6 +120,7 @@ export function start() {
   setupFacades(state);
   setupPlanting(state);
   setupCampus(state);
+  setupAtriumGlass(state);
   setupHalos(state);
   setupWinter(state);
   setupFlowers(state);

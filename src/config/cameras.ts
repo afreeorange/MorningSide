@@ -27,4 +27,8 @@ export const viewNames = [
   'Science',
   'Letters',
   'Through the Gates',
+  'Lerner Hall',
+  'Lerner Entrance',
+  'Butler Library',
+  'Butler Colonnade',
 ];

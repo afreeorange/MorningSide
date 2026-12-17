@@ -28,10 +28,55 @@ void main(){
  if(mirrorPass>.5&&P.y<waterline+.085)discard;
  vec3 n=normalize(N),c=C,v=normalize(eye-P);
  float dist=length(eye-P);
+ // Lerner's atrium is drawn over the ramp structure. Reflections shift
+ // with the eye and vary slightly across the suspended glass panels.
+ if(M==60){
+   vec2 uv=vec2((P.x+80.)*.5,(P.y+3.78)/1.55);
+   float pane=hash(floor(uv))-.5;
+   vec3 r=reflect(-v,n);
+   vec2 q=r.xy/max(.27,abs(r.z))+pane*.026;
+   float sky=smoothstep(.025,.31,q.y+.12*noise(q*7.));
+   float clouds=noise(q*3.+time*.009);
+   vec3 tint=mix(vec3(.074,.23,.218),vec3(.23,.57,.72)+.15*clouds,sky)+pane*.062;
+   tint=mix(tint,vec3(.91,.57,.32),dusk*.39*sky);
+   tint=mix(tint,vec3(.04,.14,.22),night);
+   tint+=vec3(.18,.36,.39)*line(uv,.015);
+   float rim=pow(1.-abs(dot(v,n)),3.);
+   outColor=vec4(finish(tint),.34+.39*rim+.09*sky-.15*night);
+   return;
+ }
  if(eye.y< -1.4&&abs(eye.z-40.)<.55&&dist<.69)discard;
  vec2 coord=abs(n.y)>.6?P.xz:(abs(n.z)>.6?P.xy:P.zy);
  float ndl=dot(n,sun),farGlow=0.;
  float lit=shade(n),up=n.y*.5+.5;
+ // Sawn cladding, prismatic glass blocks and folded metal on Lerner.
+ if(M==56){
+   vec2 slab=coord/vec2(1.84,.87);
+   c*=1.+.046*(hash(floor(slab))-.5)-.164*line(slab,.009);
+   c*=.961+.078*noise(coord*22.);
+ }
+ if(M==57){
+   vec2 block=coord*5.;
+   float bevel=length(fract(block)-.5);
+   c*=.82+.15*hash(floor(block))+.21*smoothstep(.26,.47,bevel)-.32*line(block,.058);
+ }
+ if(M==59){
+   c*=.969+.064*noise(coord*5.)-.18*line(coord/vec2(.53,3.71),.014);
+ }
+ // Butler limestone has bed joints, fossil flecks, and darker runoff
+ // beneath projecting sills and courses. Retain the carved frieze.
+ bool library=abs(P.x)<41.6&&P.z>119.8&&P.z<163.&&P.y> -3.77;
+ if(library&&(M==2||M==26||M==0||M==7)&&C.r>.61&&C.b>.46){
+   vec2 p=vec2(P.x+P.z,P.y);
+   float veins=noise(p*vec2(1.8,6.7))-.5;
+   float streak=noise(p*vec2(6.5,.47));
+   float h=P.y+3.78;
+   float drip=min(abs(h-7.),min(abs(h-19.49),abs(h-25.1)));
+   float stain=.19*exp(-drip*1.98)*streak+.14*exp(-max(0.,h)*1.4);
+   float fine=1.-smoothstep(16.,65.,dist);
+   c*=1.+.055*veins+.048*(streak-.5)+fine*.126*(noise(coord*79.)-.5)-stain;
+   c-=vec3(.018,.028,.048)*smoothstep(.53,.88,noise(p*.63));
+ }
  if((M==15||M==24) && P.y<2.16*clamp((-P.z-2.)/5.4,0.,1.)-2.16*clamp((P.z-2.)/5.4,0.,1.)-1.62*clamp((P.z-21.4)/4.05,0.,1.))discard;
  if(M==1||M==2||M==9){
    vec2 tile=coord/(M==1?vec2(1.39,.91):(M==2?vec2(1.84,.79):vec2(.55,.256)));
@@ -261,6 +306,20 @@ void main(){
  if(detail>.5&&M==8)direct*=1.-(.26+.26*climate.z)*smoothstep(.382,.695,cover);
  ambient*=1.-.11*climate.z;
  vec3 col=c*(ambient+direct*lit*max(0.,ndl));
+ if(library&&(M==2||M==26||M==0||M==7||M==48))
+   col+=c*vec3(.175,.143,.111)*(1.-night)*(1.-lit*max(0.,ndl));
+ if(M==58||M==57||(M==3&&P.x< -43.&&P.z>=115.&&P.z<138.)){
+   vec3 r=reflect(-v,n);
+   float viewSky=smoothstep(-.11,.36,r.y+.09*noise(r.xy*6.));
+   col+=vec3(.14,.205,.27)*(.16+.84*viewSky)*(1.-night);
+   col+=vec3(.107,.163,.19)*pow(1.-abs(dot(n,v)),3.);
+   if(M==57)col+=vec3(.57,.42,.235)*lamplight;
+ }
+ if(P.x< -43.&&P.z>115.&&P.z<138.&&P.y<24.){
+   col+=c*vec3(.125,.12,.104)*(1.-night);
+   if(P.x< -58.&&P.x> -80.&&P.z<124.&&M==26)
+     col+=c*vec3(.56,.39,.17)*lamplight;
+ }
  if(M==52||M==53||M==54||M==55){
    float soft=(M==53?.145:M==55?.148:.167);
    col+=c*vec3(1.,.911,.789)*soft*(1.-.72*lit*max(0.,ndl))*(1.-night);
@@ -337,9 +396,10 @@ void main(){
  if(M==3 && P.z>123.&&P.y<15.9){
   col*=vec3(.77,.826,.882);
   if(P.y>6. && abs(P.x)<28.){
-   float pane=hash(floor(P.xy*vec2(1.42,1.233)));
+   vec2 lattice=(P.xy-vec2(.368,5.965))/vec2(.736,.811);
+   float pane=hash(floor(lattice));
    col+=vec3(.044,.064,.099)*pane;
-   col*=1.-.154*line(P.xy*vec2(1.42,1.233),.046);
+   col*=1.-.154*line(lattice,.046);
   }
  }
  if(wool)col+=night*c*vec3(.102,.095,.102);
@@ -372,8 +432,9 @@ void main(){
    float pane=clamp(.88+.12*noise(coord*vec2(1.28,.41))+.075*cos(1.7*P.y+row*5.),.64,1.);
    vec3 lightColor=mix(vec3(1.,.575,.239),vec3(1.,.852,.555),row);
    if(P.z>123.&&P.y>6.&&P.y<16.&&abs(P.x)<28.){
-    pane*=.76+.22*hash(floor(P.xy*vec2(1.42,1.233)));
-    pane*=1.-.24*line(P.xy*vec2(1.42,1.233),.046);
+    vec2 lattice=(P.xy-vec2(.368,5.965))/vec2(.736,.811);
+    pane*=.76+.22*hash(floor(lattice));
+    pane*=1.-.24*line(lattice,.046);
    }
    if(P.z<0.&&P.y>23.)pane*=.88;
    col=mix(col,lightColor*pane*(.91+.22*room),lamplight*energy);

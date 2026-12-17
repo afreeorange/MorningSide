@@ -80,6 +80,7 @@ export function setupReflections(state) {
           draw(campus);
           if (state.season !== 3) draw(foliage);
           draw(cartMesh);
+          state.drawAtriumGlass();
         }
       }
     }
