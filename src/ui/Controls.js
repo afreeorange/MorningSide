@@ -30,12 +30,7 @@ export function setupControls(state) {
     state.dirty = true;
   }
   function playIcon() {
-    $('#run').innerHTML =
-      '<svg viewBox="0 0 24 24">' +
-      (state.playing
-        ? '<path stroke-width="3.4" d="M8 5v14M16 5v14"/>'
-        : '<path fill="currentColor" d="M6 4l13 8-13 8z"/>') +
-      '</svg>';
+    $('#run .icon').className = state.playing ? 'icon icon-pause' : 'icon icon-play';
     $('#run').setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
   }
   // The menu defines the public views. Camera IDs are stable, sparse and out of order.
@@ -86,7 +81,6 @@ export function setupControls(state) {
     const button = $('#now');
     const hint = enabled ? 'Following New York time and season' : 'Resume current New York time and season';
     button.setAttribute('data-live', String(enabled));
-    button.title = hint + ' (N)';
     button.setAttribute('aria-label', 'Now, ' + hint.toLowerCase());
   }
   function syncCampusClock(force = false) {
@@ -252,6 +246,7 @@ export function setupControls(state) {
     if (!expanded) closeMenu();
     gear.setAttribute('aria-expanded', String(expanded));
     gear.setAttribute('aria-label', expanded ? 'Close settings' : 'Settings');
+    gear.title = expanded ? '' : 'Settings (' + gear.getAttribute('aria-keyshortcuts') + ')';
     syncFan();
     wake();
   }
@@ -381,6 +376,64 @@ export function setupControls(state) {
   state.initialized = true;
 
   goLive();
+  // Keep each hover hint and its keyboard action on the same binding.
+  const shortcuts = new Map();
+  function bind(control, key, { label, action = () => control.click(), panel = '' } = {}) {
+    const target = control.closest('label') || control;
+    const hint = label || control.getAttribute('aria-label') || target.textContent.trim();
+    target.title = hint + ' (' + key.replace('+', ' + ') + ')';
+    control.setAttribute('aria-keyshortcuts', key);
+    shortcuts.set(panel + ':' + key, action);
+  }
+  bind(gear, 'M');
+  const panelKeys = {
+    about: 'Shift+I',
+    sound: 'Shift+S',
+    crowds: 'Shift+P',
+    time: 'Shift+T',
+    weather: 'Y',
+    season: 'Shift+C',
+  };
+  for (const button of triggers) {
+    bind(button, panelKeys[button.dataset.panel], {
+      action: () => {
+        if (gear.getAttribute('aria-expanded') !== 'true') setExpanded(true);
+        button.click();
+      },
+    });
+  }
+  bind($('#view'), 'V', { label: 'Next view' });
+  bind(chooser, 'O', {
+    action: () => {
+      setExpanded(false);
+      chooser.focus();
+      chooser.showPicker?.();
+    },
+  });
+  bind($('#run'), 'Space', { label: 'Pause or play' });
+  bind($('#home'), 'R');
+  bind($('#full'), 'F');
+  bind($('#light'), 'L', { label: 'Sunrise · afternoon · sunset · night' });
+  bind($('#now'), 'N', { label: 'Resume New York time and season' });
+  for (let i = 0; i < 4; i++) bind($('#s' + i), String(i + 1));
+
+  function panelAction(panel, control, key) {
+    bind(control, key, { panel });
+  }
+  document.querySelectorAll('#weather input').forEach((radio, i) => {
+    panelAction('weather', radio, '567890'[i]);
+  });
+  panelAction('sound', $('#sound'), 'X');
+  panelAction('sound', $('#all'), 'Shift+A');
+  panelAction('sound', $('#none'), 'Shift+N');
+  document.querySelectorAll('#channels input').forEach((input, i) => {
+    panelAction('sound', input, 'Shift+' + (i + 1));
+  });
+  panelAction('about', $('#schedule'), 'Shift+F');
+  panelAction('about', $('#fauna'), 'Shift+A');
+  panelAction('about', $('#reset'), 'Shift+Delete');
+  $('#people').title = 'People (− / +)';
+
   window.onkeydown = (e) => {
     if (e.key === 'Escape' && document.body.classList.contains('open')) {
       if (activeMenu) closeMenu(true);
@@ -390,9 +443,38 @@ export function setupControls(state) {
       }
       return;
     }
-    if (e.target.closest?.('#drawer') || e.target.tagName === 'INPUT') return;
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'SELECT') return;
+    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (
+      (e.target === $('#people') || !e.target.closest?.('input, textarea, select, [contenteditable]')) &&
+      ['-', '_', '+', '='].includes(e.key)
+    ) {
+      e.preventDefault();
+      setCrowd(state.dayState.current + (['-', '_'].includes(e.key) ? -10 : 10));
+      return;
+    }
+    if (
+      e.target.isContentEditable ||
+      e.target.matches?.('select, textarea, input:not([type=checkbox],[type=radio])')
+    )
+      return;
+    if (e.key === ' ' && e.target.closest?.('button, input')) return;
     wake();
+    const key = /^Digit[0-9]$/.test(e.code)
+      ? e.code.slice(-1)
+      : e.key === ' '
+        ? 'Space'
+        : e.key.length === 1
+          ? e.key.toUpperCase()
+          : e.key;
+    const combo = (e.shiftKey ? 'Shift+' : '') + key;
+    const action =
+      shortcuts.get((activeMenu?.dataset.panel || '') + ':' + combo) || shortcuts.get(':' + combo);
+    if (action) {
+      e.preventDefault();
+      if (!e.repeat) action();
+      return;
+    }
+    if (e.target.closest?.('#drawer')) return;
     const shortcut = {
       k: 17,
       i: 18,
@@ -415,20 +497,6 @@ export function setupControls(state) {
     if (e.key.toLowerCase() === 'a') {
       view(2);
       return;
-    }
-    if (['1', '2', '3', '4'].includes(e.key)) {
-      chooseSeason(+e.key - 1);
-      return;
-    }
-    if (['-', '_', '+', '='].includes(e.key)) {
-      setCrowd(state.dayState.current + (['-', '_'].includes(e.key) ? -10 : 10));
-      return;
-    }
-    if (e.target.tagName === 'BUTTON' && e.key === ' ') return;
-    let id = { v: 'view', n: 'now', ' ': 'run', l: 'light', f: 'full', r: 'home' }[e.key.toLowerCase()];
-    if (id && !e.repeat) {
-      e.preventDefault();
-      $('#' + id).click();
     }
   };
   document.addEventListener('pointermove', wake);
