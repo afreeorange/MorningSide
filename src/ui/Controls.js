@@ -150,7 +150,7 @@ export function setupControls(state) {
     control.setAttribute('aria-valuetext', label);
     $('#hour').textContent = label;
     const dark = state.minutes < rise - 30 || state.minutes > set + 30;
-    $('.clock').setAttribute('data-dark', String(dark));
+    document.body.toggleAttribute('data-night', dark);
     control.style.cssText =
       '--track:linear-gradient(90deg,#394574 ' +
       (rise - 90) / 14.39 +
@@ -236,18 +236,36 @@ export function setupControls(state) {
   for (let j = 0; j < 4; j++) $('#s' + j).onclick = () => chooseSeason(j);
   $('#people').oninput = (e) => setCrowd(+e.target.value);
   $('#people').onpointerup = () => $('#people').blur();
+  const gear = $('#gear');
+  const fan = $('#fan');
   const drawer = $('#drawer');
+  const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 500px)');
   const triggers = [...document.querySelectorAll('[data-panel]')];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let activeMenu, transition;
+  function syncFan() {
+    const expanded = gear.getAttribute('aria-expanded') === 'true';
+    fan.inert = !expanded || (mobile.matches && !!activeMenu);
+    document.body.classList.toggle('open', expanded);
+  }
+  function setExpanded(expanded) {
+    if (!expanded) closeMenu();
+    gear.setAttribute('aria-expanded', String(expanded));
+    gear.setAttribute('aria-label', expanded ? 'Close settings' : 'Settings');
+    syncFan();
+    wake();
+  }
+  gear.onclick = () => setExpanded(gear.getAttribute('aria-expanded') !== 'true');
+  mobile.addEventListener('change', syncFan);
   function closeMenu(restoreFocus = false) {
     if (!activeMenu) return;
     transition?.cancel();
     activeMenu.setAttribute('aria-expanded', 'false');
-    if (restoreFocus) activeMenu.focus({ preventScroll: true });
+    const previous = activeMenu;
     activeMenu = null;
     drawer.inert = true;
-    document.body.classList.remove('open');
+    syncFan();
+    if (restoreFocus) previous.focus({ preventScroll: true });
     if (reducedMotion.matches) drawer.hidden = true;
     else {
       transition = drawer.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }], {
@@ -267,12 +285,12 @@ export function setupControls(state) {
     transition?.cancel();
     activeMenu = button;
     drawer.hidden = drawer.inert = false;
-    document.body.classList.add('open');
+    syncFan();
     for (const trigger of triggers) {
       trigger.setAttribute('aria-expanded', String(trigger === button));
       $('#' + trigger.dataset.panel + 'Pane').hidden = trigger !== button;
     }
-    $('#drawerTitle').textContent = button.title;
+    $('#drawerTitle').textContent = button.textContent.trim();
     const pane = $('#' + button.dataset.panel + 'Pane');
     pane.scrollTop = 0;
     if (!reducedMotion.matches) {
@@ -300,21 +318,9 @@ export function setupControls(state) {
   for (const trigger of triggers) {
     trigger.onclick = (event) => {
       openMenu(trigger);
-      if (!event.detail && activeMenu) $('#close').focus({ preventScroll: true });
+      if (activeMenu && (!event.detail || mobile.matches)) $('#close').focus({ preventScroll: true });
     };
   }
-  // Move the same controls so the chosen time and Now state survive rotation.
-  const compact = window.matchMedia('(max-width: 820px), (max-height: 480px)');
-  const clock = $('.clock');
-  const timeButton = $('[data-panel="time"]');
-  function placeClock() {
-    if (compact.matches && activeMenu === timeButton) closeMenu();
-    timeButton.hidden = compact.matches;
-    if (compact.matches) $('.settings').after(clock);
-    else $('#timePane').append(clock);
-  }
-  placeClock();
-  compact.addEventListener('change', placeClock);
   $('#close').onclick = () => closeMenu(true);
   $('#reset').onclick = () => {
     try {
@@ -324,7 +330,8 @@ export function setupControls(state) {
     location.reload();
   };
   document.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('#drawer, [data-panel], #seasons')) closeMenu();
+    if (document.body.classList.contains('open') && !e.target.closest('#drawer, .settings'))
+      setExpanded(false);
   });
   $('#date').onchange = (e) => {
     const v = e.target.value;
@@ -375,8 +382,12 @@ export function setupControls(state) {
 
   goLive();
   window.onkeydown = (e) => {
-    if (e.key === 'Escape' && activeMenu) {
-      closeMenu(true);
+    if (e.key === 'Escape' && document.body.classList.contains('open')) {
+      if (activeMenu) closeMenu(true);
+      else {
+        setExpanded(false);
+        gear.focus({ preventScroll: true });
+      }
       return;
     }
     if (e.target.closest?.('#drawer') || e.target.tagName === 'INPUT') return;
