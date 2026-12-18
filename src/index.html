@@ -116,7 +116,7 @@
       <span style="--z: -41.68; --x: 65.5">St. Paul’s Chapel</span>
     </aside>
 
-    <div id="note">Drawing the campus…</div>
+    <div id="note">Drawing the Campus…</div>
     <nav aria-label="Scene controls">
       <div class="settings">
         <div id="seasons" role="group" aria-label="Choose a season">
@@ -233,43 +233,44 @@
               <path d="m6 9 6 6 6-6" />
             </svg>
             <select id="chooseView" aria-label="Choose a view">
-              <optgroup label="College Walk">
-                <option value="8">West Walk · W</option>
-                <option value="9">East Walk · E</option>
-                <option value="10">West Steps · ⇧W</option>
-                <option value="11">East Steps · ⇧E</option>
-                <option value="12">Tree Walk · C</option>
-                <option value="13">Broadway Gate · G</option>
-                <option value="24">Science · North Pylon</option>
-                <option value="25">Letters · South Pylon</option>
-                <option value="26">Through the Gates</option>
-              </optgroup>
               <optgroup label="Campus">
                 <option value="0" selected>Low Library</option>
-                <option value="1">South Lawn</option>
+                <option value="7">Low Terrace</option>
+                <option value="1">Low South Lawn</option>
                 <option value="2">Alma Mater</option>
                 <option value="3">Low Plaza</option>
-                <option value="4">College Walk</option>
+                <option value="29">Butler Library</option>
+                <!-- <option value="4">College Walk</option> -->
+                <!-- <option value="14">Campus Plan</option> -->
+              </optgroup>
+              <optgroup label="Aerial">
                 <option value="5">Above Low</option>
                 <option value="6">Above Butler</option>
-                <option value="7">Terrace</option>
-                <option value="14">Campus Plan · M</option>
-                <option value="15">Study Break · S</option>
-                <option value="16">Lawn Games · P</option>
-                <option value="17">Coffee Cart · K</option>
-                <option value="18">Picnic · I</option>
-                <option value="19">Dog Walk · J</option>
-                <option value="20">Campus Tour · U</option>
               </optgroup>
-              <optgroup label="Library court">
-                <option value="21">John Jay Hall</option>
-                <option value="22">John Jay Court</option>
-                <option value="23">Butler Entrance</option>
+              <optgroup label="College Walk">
+                <option value="8">West Walk</option>
+                <option value="9">East Walk</option>
+                <option value="10">West Steps</option>
+                <option value="11">East Steps</option>
+                <option value="12">Tree Walk</option>
+                <option value="13">Broadway Gate</option>
+                <!-- <option value="24">Science Pylon</option> -->
+                <!-- <option value="25">Letters Pylon</option> -->
+                <!-- <option value="26">Through the Gates</option> -->
+              </optgroup>
+              <optgroup label="Scenes">
+                <option value="15">Study Break</option>
+                <option value="16">Lawn Games</option>
+                <option value="17">Coffee Cart</option>
+                <option value="18">Picnic</option>
+                <option value="19">Dog Walk</option>
+                <option value="20">Campus Tour</option>
+              </optgroup>
+              <!-- <optgroup label="Architecture">
                 <option value="27">Lerner Hall</option>
                 <option value="28">Lerner Entrance</option>
-                <option value="29">Butler Library</option>
                 <option value="30">Butler Colonnade</option>
-              </optgroup>
+              </optgroup> -->
             </select>
           </label>
         </div>
@@ -365,23 +366,6 @@
           Seasonal details
           <input type="checkbox" role="switch" id="details" checked />
         </label>
-        <footer>
-          <a
-            href="https://registrar.columbia.edu/content/academic-calendar"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Academic calendar
-          </a>
-          ·
-          <a
-            href="https://open-meteo.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Weather by Open-Meteo
-          </a>
-        </footer>
       </section>
       <section id="soundPane" hidden>
         <label>

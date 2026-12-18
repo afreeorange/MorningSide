@@ -20,5 +20,6 @@ The 16 saved scene versions start at v0. Requests, discussion and packaging did 
 | v13 | Refined St. Paul’s Chapel with arched windows, a ribbed green dome, lantern, cross and inscribed entrance. |
 | v14 | Refined John Jay Hall and its courtyard, Butler’s entrance and the shared ornamental wall sconces. Added three views. |
 | v15 | Rebuilt Broadway Gate with Science and Letters, urns, wrought iron, crowned lamps, a booth, trees and flowering planters. Added three views for 27 total. |
+| v16 | Rebuilt Lerner Hall beside Butler from supplied photos and the 2015 campus map, with a light limestone frame, inset brick wings and a glazed ramp atrium. Added two Lerner views, a Butler façade view, detailed limestone and bronze work, and a colonnade view. Estimated Lerner extents are about 55 by 50 m, inferred from the map and modeled campus scale because no measured drawings were supplied. Camera behavior remains unverified because headless Chrome in this environment did not provide WebGL 2. |
 
 The first editable Rsbuild ZIP followed v7. The second packages v15 using the same toolchain. Package version 1.15.0 refers to this second source release.

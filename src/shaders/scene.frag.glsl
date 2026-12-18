@@ -49,11 +49,10 @@ void main(){
  vec2 coord=abs(n.y)>.6?P.xz:(abs(n.z)>.6?P.xy:P.zy);
  float ndl=dot(n,sun),farGlow=0.;
  float lit=shade(n),up=n.y*.5+.5;
- // Sawn cladding, prismatic glass blocks and folded metal on Lerner.
- if(M==56){
-   vec2 slab=coord/vec2(1.84,.87);
-   c*=1.+.046*(hash(floor(slab))-.5)-.164*line(slab,.009);
-   c*=.961+.078*noise(coord*22.);
+ // Lerner's smooth white panels have aligned joints around the corner.
+ if(M==61 && abs(n.y)<.5){
+   vec2 slab=vec2(abs(n.z)>.6 ? -P.x-44. : P.z-116.,P.y+3.78)/vec2(2.,1.);
+   c*=1.-.16*line(slab,.006);
  }
  if(M==57){
    vec2 block=coord*5.;
@@ -315,7 +314,10 @@ void main(){
    col+=vec3(.107,.163,.19)*pow(1.-abs(dot(n,v)),3.);
    if(M==57)col+=vec3(.57,.42,.235)*lamplight;
  }
- if(P.x< -43.&&P.z>115.&&P.z<138.&&P.y<24.){
+ if(M==61){
+   // Diffuse skylight keeps shaded panels pale while preserving cast shadows.
+   col+=c*vec3(.34,.306,.252)*(1.-night)*(1.-lit*max(0.,ndl));
+ }else if(P.x< -43.&&P.z>115.&&P.z<138.&&P.y<24.){
    col+=c*vec3(.125,.12,.104)*(1.-night);
    if(P.x< -58.&&P.x> -80.&&P.z<124.&&M==26)
      col+=c*vec3(.56,.39,.17)*lamplight;

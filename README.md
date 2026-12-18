@@ -18,6 +18,10 @@ Implement this as v16, test the application, update the changelog and produce a 
 
 Package with `python3 scripts/archive.py v16`
 
+## Resources
+
+[Weather by Open-Meteo](https://open-meteo.com/)
+
 ### Models
 
 - [Alma Mater](https://sketchfab.com/3d-models/alma-mater-cdf8f9aef6354ee49c7cf801176d8a44)
