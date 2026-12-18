@@ -869,6 +869,10 @@ body.open nav::before {
 #aboutPane .summary {
   margin-bottom: 8px;
 }
+#aboutPane small {
+  text-transform: none;
+  margin-top: 8px;
+}
 #reset {
   margin-top: 12px;
 }

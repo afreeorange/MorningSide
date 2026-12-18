@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <!-- Primary -->
     <title>MorningSide — Four Seasons at Columbia</title>
     <meta name="title" content="MorningSide — Four Seasons at Columbia" />
@@ -119,32 +122,67 @@
     <div id="note">Drawing the Campus…</div>
     <nav aria-label="Scene controls">
       <div class="settings">
-        <button id="gear" aria-label="Settings" aria-controls="fan" aria-expanded="false">
+        <button
+          id="gear"
+          aria-label="Settings"
+          aria-controls="fan"
+          aria-expanded="false"
+        >
           <i class="icon icon-gear" aria-hidden="true"></i>
           <i class="icon icon-x" aria-hidden="true"></i>
         </button>
         <div id="fan" inert>
-          <button data-panel="about" aria-controls="drawer" aria-expanded="false" style="--step: 6">
+          <button
+            data-panel="about"
+            aria-controls="drawer"
+            aria-expanded="false"
+            style="--step: 6"
+          >
             <i class="icon icon-info" aria-hidden="true"></i>
             <span>Info</span>
           </button>
-          <button data-panel="sound" aria-controls="drawer" aria-expanded="false" style="--step: 5">
+          <button
+            data-panel="sound"
+            aria-controls="drawer"
+            aria-expanded="false"
+            style="--step: 5"
+          >
             <i class="icon icon-speaker-high" aria-hidden="true"></i>
             <span>Sound</span>
           </button>
-          <button data-panel="crowds" aria-controls="drawer" aria-expanded="false" style="--step: 4">
+          <button
+            data-panel="crowds"
+            aria-controls="drawer"
+            aria-expanded="false"
+            style="--step: 4"
+          >
             <i class="icon icon-users-three" aria-hidden="true"></i>
             <span>People</span>
           </button>
-          <button data-panel="time" aria-controls="drawer" aria-expanded="false" style="--step: 3">
+          <button
+            data-panel="time"
+            aria-controls="drawer"
+            aria-expanded="false"
+            style="--step: 3"
+          >
             <i class="icon icon-clock" aria-hidden="true"></i>
             <span>Time</span>
           </button>
-          <button data-panel="weather" aria-controls="drawer" aria-expanded="false" style="--step: 2">
+          <button
+            data-panel="weather"
+            aria-controls="drawer"
+            aria-expanded="false"
+            style="--step: 2"
+          >
             <i class="icon icon-cloud" aria-hidden="true"></i>
             <span>Weather</span>
           </button>
-          <button data-panel="season" aria-controls="drawer" aria-expanded="false" style="--step: 1">
+          <button
+            data-panel="season"
+            aria-controls="drawer"
+            aria-expanded="false"
+            style="--step: 1"
+          >
             <i class="icon icon-leaf" aria-hidden="true"></i>
             <span>Season</span>
           </button>
@@ -157,7 +195,7 @@
             <span>Low Library</span>
           </button>
           <label class="choose">
-            <i class="icon icon-caret-double-down" aria-hidden="true"></i>
+            <i class="icon-caret-double-down icon" aria-hidden="true"></i>
             <select id="chooseView" aria-label="Choose a view">
               <optgroup label="Campus">
                 <option value="0" selected>Low Library</option>
@@ -276,47 +314,62 @@
       </section>
       <section id="weatherPane" hidden>
         <form id="weather" aria-label="Weather conditions">
-          <label
-            ><input type="radio" name="mode" value="live"><svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12ZM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-            </svg
-            >Live in NYC</label
-          ><label
-            ><input type="radio" name="mode" value="typical"><svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 20h20M5 16a7 7 0 0 1 14 0M12 3v3M2 7l3 2m17-2-3 2M2 16h20" />
-            </svg
-            >Typical</label
-          ><label
-            ><input type="radio" name="mode" value="clear"><svg viewBox="0 0 24 24" aria-hidden="true">
+          <label>
+            <input type="radio" name="mode" value="live" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12ZM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+              />
+            </svg>
+            Live in NYC
+          </label>
+          <label>
+            <input type="radio" name="mode" value="typical" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M2 20h20M5 16a7 7 0 0 1 14 0M12 3v3M2 7l3 2m17-2-3 2M2 16h20"
+              />
+            </svg>
+            Typical
+          </label>
+          <label>
+            <input type="radio" name="mode" value="clear" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
               />
-            </svg
-            >Clear</label
-          ><label
-            ><input type="radio" name="mode" value="cloudy"><i class="icon icon-cloud" aria-hidden="true"></i>Cloudy</label
-          ><label
-            ><input type="radio" name="mode" value="rain"><svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 14a4 4 0 0 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 1 7ZM8 17l-1 3m6-3-1 4m6-4-1 3" />
-            </svg
-            >Rain</label
-          ><label
-            ><input type="radio" name="mode" value="snow"><svg viewBox="0 0 24 24" aria-hidden="true">
+            </svg>
+            Clear
+          </label>
+          <label>
+            <input type="radio" name="mode" value="cloudy" />
+            <i class="icon icon-cloud" aria-hidden="true"></i>
+            Cloudy
+          </label>
+          <label>
+            <input type="radio" name="mode" value="rain" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M6 14a4 4 0 0 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 1 7ZM8 17l-1 3m6-3-1 4m6-4-1 3"
+              />
+            </svg>
+            Rain
+          </label>
+          <label>
+            <input type="radio" name="mode" value="snow" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M12 2v20M3 7l18 10M3 17L21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l3-2-1-4M20 13l-3 2 1 4M4 13l3 2-1 4M20 11l-3-2 1-4"
               />
-            </svg
-            >Snow</label
-          >
+            </svg>
+            Snow
+          </label>
         </form>
         <small id="report" role="status"></small>
       </section>
       <section id="timePane" hidden>
         <div class="clock" role="group" aria-label="Time of day">
-          <button
-            id="light"
-            aria-label="Cycle time presets"
-          ></button>
+          <button id="light" aria-label="Cycle time presets"></button>
           <input
             id="clock"
             type="range"
@@ -325,7 +378,7 @@
             step="1"
             aria-label="Time of day in New York"
             title="New York time · adjust in one-minute steps"
-          >
+          />
           <output id="hour" for="clock" aria-live="off">—</output>
           <button
             id="now"
@@ -348,21 +401,23 @@
             value="100"
             step="1"
             aria-label="People on campus"
-          >
+          />
           <output id="total" for="people">100</output>
         </div>
       </section>
       <section id="soundPane" hidden>
         <label>
           Spatial audio
-          <input type="checkbox" role="switch" id="sound">
+          <input type="checkbox" role="switch" id="sound" />
         </label>
         <label>
           Volume
-          <input type="range" id="level" min="0" max="100" value="42">
+          <input type="range" id="level" min="0" max="100" value="42" />
         </label>
-        <small id="soundHelp"> Sound follows your view, the weather and the hour. </small>
-        <hr>
+        <small id="soundHelp">
+          Sound follows your view, the weather and the hour.
+        </small>
+        <hr />
         <div id="channels"></div>
         <div id="batch">
           <button id="all">All on</button>
@@ -373,13 +428,14 @@
       <section id="aboutPane" hidden>
         <b>Four Seasons at Columbia</b>
         <p>
-          Explore Columbia’s Morningside campus through the seasons. Watch the light move across Low Plaza and
-          follow the rhythm of a day in New York.
+          Explore Columbia’s Morningside campus through the seasons. Watch the
+          light move across Low Plaza and follow the rhythm of a day in New
+          York.
         </p>
         <div class="summary">
           <label>
             Campus date
-            <input type="date" id="date" min="2000-01-01" max="2099-12-31">
+            <input type="date" id="date" min="2000-01-01" max="2099-12-31" />
           </label>
 
           <b id="term"></b>
@@ -388,13 +444,17 @@
         </div>
         <label>
           Follow campus routines
-          <input type="checkbox" role="switch" id="schedule" checked>
+          <input type="checkbox" role="switch" id="schedule" checked />
         </label>
         <label>
           Campus animals
-          <input type="checkbox" role="switch" id="fauna" checked>
+          <input type="checkbox" role="switch" id="fauna" checked />
         </label>
         <button id="reset" type="button">Reset all settings</button>
+        <small>
+          This is a small passion project that is not affiliated with or endorsed
+          by Columbia University. v<%= appVersion %>
+        </small>
       </section>
     </section>
   </body>
