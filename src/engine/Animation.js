@@ -2,9 +2,8 @@ import { rendering } from '../config/rendering.ts';
 export function setupAnimation(state) {
   const { min, sqrt, canvas, max, pollWeather, render, note } = state;
   function resize() {
-    let ratio = min(
-      devicePixelRatio || 1,
-      rendering.pixelRatio,
+    const ratio = min(
+      min(devicePixelRatio || 1, rendering.pixelRatio) * rendering.renderScale,
       sqrt(rendering.maxPixels / (innerWidth * innerHeight)),
     );
     canvas.width = max(1, Math.round(innerWidth * ratio));

@@ -1,8 +1,20 @@
+import { miniature } from '../config/rendering.ts';
 import atmosphere_vertShader from '../shaders/atmosphere.vert.glsl';
 import atmosphere_fragShader from '../shaders/atmosphere.frag.glsl';
 export function setupAtmosphere(state) {
   const { gl, program, rand, wrap, sin, ground, abs, activeSlots, pose, cos, cartMesh, canvas } = state;
   function uniformWeather(p) {
+    const m = miniature;
+    // Neutral values restore the original look without recompiling either pass.
+    const surface = state.loc(p, 'surfaceStyle');
+    const light = state.loc(p, 'lightStyle');
+    if (m.enabled) {
+      gl.uniform4f(surface, m.softness, m.grain, m.joints, m.foliage);
+      gl.uniform4f(light, m.shadowRadius, m.fill, m.warmth, m.haze);
+    } else {
+      gl.uniform4f(surface, 0, 1, 1, 1);
+      gl.uniform4f(light, 1, 0, 0, 1);
+    }
     gl.uniform1f(state.loc(p, 'graduating'), state.dayState.term === 'Commencement week' ? 1 : 0);
     gl.uniform1f(state.loc(p, 'studying'), state.dayState.study ? 1 : 0);
     gl.uniform3fv(state.loc(p, 'climate'), [

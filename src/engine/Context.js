@@ -14,5 +14,6 @@ export function setupContext(state) {
     return;
   }
 
-  Object.assign(state, { $, canvas, note, gl });
+  // Query the canvas before any offscreen shadow framebuffers are bound.
+  Object.assign(state, { $, canvas, note, gl, samples: gl.getParameter(gl.SAMPLES) });
 }

@@ -19,7 +19,7 @@ float shade(vec3 n){
  vec3 q=(lightVP*vec4(P+n*.033,1.)).xyz*.5+.5;
  if(any(greaterThan(abs(q.xy-.5),vec2(.499))))return 1.;
  q.z-=.00012+.00024*(1.-max(0.,dot(n,sun)));
- vec2 k=vec2(.000246,.000125);
+ vec2 k=vec2(.000246,.000125)*lightStyle.x;
  float vis=.25*(texture(baked,q+vec3(k,0.))+texture(baked,q-vec3(k,0.))+texture(baked,q+vec3(k.y,-k.x,0.))+texture(baked,q-vec3(k.y,-k.x,0.)));
  float edge=max(abs(q.x-.5),abs(q.y-.5));
  return mix((.11+.89*vis)*texture(actors,q-vec3(0.,0.,.00022)),1.,smoothstep(.447,.499,edge));
@@ -28,6 +28,14 @@ void main(){
  if(mirrorPass>.5&&P.y<waterline+.085)discard;
  vec3 n=normalize(N),c=C,v=normalize(eye-P);
  float dist=length(eye-P);
+ // Fade tiny marks as more of the world fits into a pixel. Keep carved detail
+ // and large-scale washes independent of the grain on the surface.
+ float pixel=max(length(dFdx(P)),length(dFdy(P)));
+ float softness=surfaceStyle.x;
+ float fineDetail=1.-softness*(.78+.22*smoothstep(.012,.09,pixel));
+ float variation=1.-softness*(.32+.58*smoothstep(.04,.24,pixel));
+ float joints=surfaceStyle.z;
+ float foliage=surfaceStyle.w*(1.-softness*.62*smoothstep(.04,.22,pixel));
  // Lerner's atrium is drawn over the ramp structure. Reflections shift
  // with the eye and vary slightly across the suspended glass panels.
  if(M==60){
@@ -73,7 +81,7 @@ void main(){
    float drip=min(abs(h-7.),min(abs(h-19.49),abs(h-25.1)));
    float stain=.19*exp(-drip*1.98)*streak+.14*exp(-max(0.,h)*1.4);
    float fine=1.-smoothstep(16.,65.,dist);
-   c*=1.+.055*veins+.048*(streak-.5)+fine*.126*(noise(coord*79.)-.5)-stain;
+   c*=1.+variation*(.055*veins+.048*(streak-.5))+fineDetail*fine*.126*(noise(coord*79.)-.5)-stain*(1.-.3*softness);
    c-=vec3(.018,.028,.048)*smoothstep(.53,.88,noise(p*.63));
  }
  if((M==15||M==24) && P.y<2.16*clamp((-P.z-2.)/5.4,0.,1.)-2.16*clamp((P.z-2.)/5.4,0.,1.)-1.62*clamp((P.z-21.4)/4.05,0.,1.))discard;
@@ -95,7 +103,7 @@ void main(){
        vec2 course=abs(cell.x)>abs(cell.y)&&!axis?coord.yx:coord;
        if(p.x>14.&&d<3.57&&!axis)course=vec2(atan(p.y,p.x-17.5)*3.2,d);
        tile=course/vec2(.262,.121);
-       c=mix(vec3(.504,.261,.224),vec3(.648,.371,.312),hash(floor(tile)));
+       c=mix(vec3(.504,.261,.224),vec3(.648,.371,.312),mix(.5,hash(floor(tile)),variation));
      }else{c=vec3(.854,.815,.729);tile=coord/vec2(1.244,.895);}
      c*=1.-.32*exp(-2.95*max(0.,d-2.3));
     }
@@ -106,11 +114,11 @@ void main(){
     vec2 h=vec2(P.x+P.z,P.x-P.z)*4.7;
     bool along=mod(floor(h.x)-floor(h.y),4.)<2.;
     tile=(along?h:h.yx)/vec2(2.,1.);
-    c=vec3(.604,.321,.261)+.046*hash(floor(h*.5));
+    c=vec3(.604,.321,.261)+.046*mix(.5,hash(floor(h*.5)),variation);
    }
    tile.x+=.5*mod(floor(tile.y),2.);
-   float g=line(tile,M==9?.046:.01);
-   c*=1.+(hash(floor(tile))-.5)*(M==1?.096:.06)+.053*(noise(coord*2.1)-.5);
+   float g=joints*line(tile,M==9?.046:.01);
+   c*=1.+variation*(hash(floor(tile))-.5)*(M==1?.096:.06)+variation*.053*(noise(coord*2.1)-.5);
    c*=1.-.121*g;
    if(M==9)c+=g*.127;
    if(M==1){
@@ -140,12 +148,14 @@ void main(){
   c=season==0?vec3(.436,.626,.256):season==1?vec3(.317,.541,.173):vec3(.626,.599,.233);
   if((P.z>32.6&&P.z<47.5)||(abs(P.x)>20.&&P.z>8.&&P.z<21.)) {
     c=mix(c,season==2?vec3(.475,.488,.193):vec3(.202,.446,.165),.66);
-    c*=.819+.208*noise(P.xz*31.)+.081*noise(P.xz*3.);
+    c*=.923+.208*fineDetail*(noise(P.xz*31.)-.5)+.081*noise(P.xz*3.);
     c*=1.-.19*exp(-.95*abs(P.z-7.96));
     if(P.z<21.)c*=1.-.178*exp(-1.14*abs(abs(P.x)-43.46));
     if(P.z>25.&&P.z<47.)c*=.936+.06*noise(P.xz*1.2);
   }
-  c*=.95+.092*mod(floor(P.x*.7),2.)+.11*(noise(P.xz*16.)-.5)+.085*(noise(P.xz*.55)-.5);
+  // A soft change in nap between mower passes, over a broad wash of color.
+  float stripe=mix(mod(floor(P.x*.7),2.),.5-.36*sin(P.x*2.199115),softness);
+  c*=.95+.092*stripe+.11*fineDetail*(noise(P.xz*16.)-.5)+.085*(noise(P.xz*.55)-.5);
   c*=1.-.32*exp(-1.88*abs(abs(P.x)-9.33))*(1.-step(29.,abs(P.z-84.5)));
  }
  if(M==38){
@@ -154,29 +164,29 @@ void main(){
   vec3 spring=mix(vec3(.422,.636,.214),vec3(.741,.824,.386),.33*C.r+.43*C.b);
   vec3 fall=mix(vec3(.886,.335,.118),vec3(1.,.738,.186),.51*C.r+.397*C.b);
   if(C.r>1.5){spring=mix(vec3(.91,.488,.566),vec3(.989,.798,.792),C.b);summer=vec3(.426,.212,.228);fall=vec3(.76,.208,.142);}
-  c=(season==0?spring:season==1?summer:fall)*C.g*(.854+grain)*(.782+.286*up);
+  c=(season==0?spring:season==1?summer:fall)*C.g*(.854+mix(.1405,grain,foliage))*(.782+.286*up);
   if(P.x< -79.&&P.z>23.&&P.z<53.){
     float leaf=noise(P.xz*19.2+P.y*11.18);
-    c*=.83+.39*leaf+.28*smoothstep(.5,.69,noise(P.yx*5.+P.z*4.3));
+    c*=mix(1.13,.83+.39*leaf+.28*smoothstep(.5,.69,noise(P.yx*5.+P.z*4.3)),foliage);
   }
   ndl=.28+.72*ndl;
  }
- if(M==39)c*=.91+.154*noise(vec2(P.x+P.z,P.y*.17)*16.);
+ if(M==39)c*=.987+.154*fineDetail*(noise(vec2(P.x+P.z,P.y*.17)*16.)-.5);
  if(M==33){
-  c*=.8+.4*noise(coord*13.);
+  c*=1.+.4*foliage*(noise(coord*13.)-.5);
   if(season==2)c*=vec3(1.14,.94,.8);
   if(season==3)c=mix(c*.7,vec3(.92,.956,1.),smoothstep(0.,.77,n.y));
  }
  if(M==52||M==53){
    vec2 grain=vec2(P.x+P.z,P.y+.27*P.x);
-   float fine=noise(grain*124.)-.5,dirt=noise(grain*4.2)-.5;
+   float fine=fineDetail*(noise(grain*124.)-.5),dirt=variation*(noise(grain*4.2)-.5);
    if(M==52){
-    c*=1.+.14*fine+.057*dirt+.051*(noise(grain*38.)-.5);
+    c*=1.+.14*fine+.057*dirt+.051*fineDetail*(noise(grain*38.)-.5);
     c*=1.-.215*exp(-3.6*max(P.y+3.75,0.))-.084*exp(-7.*abs(P.y-2.36));
    }else c*=1.+.047*fine+.034*dirt;
  }
- if(M==54)c*=.945+.114*noise(coord*56.)+.057*noise(coord*12.);
- if(M==55)c*=.83+.27*noise(vec2(P.x+P.z,P.y)*56.)+.095*noise(P.zy*18.);
+ if(M==54)c*=1.0305+fineDetail*(.114*noise(coord*56.)+.057*noise(coord*12.)-.0855);
+ if(M==55)c*=1.0125+fineDetail*(.27*noise(vec2(P.x+P.z,P.y)*56.)+.095*noise(P.zy*18.)-.1825);
 
  if(M==40){
    vec2 uv=coord/.312,period=vec2(1.,1.7320508);
@@ -185,7 +195,7 @@ void main(){
    float edge=max(abs(p.x),dot(abs(p),vec2(.5,.8660254)));
    float aa=min(.23,max(.006,fwidth(edge)));
    float grout=smoothstep(.48-aa,.48+aa,edge);
-   c*=.994+.067*(hash(floor((uv-p)*4.+.25))-.5)-.182*grout+.067*(noise(coord*8.)-.5);
+   c*=.994+.067*variation*(hash(floor((uv-p)*4.+.25))-.5)-.182*joints*grout+.067*fineDetail*(noise(coord*8.)-.5);
    c*=1.-.13*exp(-3.6*abs(abs(P.z-40.)-3.05))*step(6.612,abs(P.x));
 
 
@@ -195,12 +205,12 @@ void main(){
    vec2 t=vec2(P.x+P.z,P.x-P.z)*5.21;
    bool dir=mod(floor(t.x)-floor(t.y),4.)<2.;
    vec2 tile=(dir?t:t.yx)/vec2(2.,1.);
-   c*=1.+.144*(hash(floor(tile))-.5)-.15*line(tile,.025);
+   c*=1.+.144*variation*(hash(floor(tile))-.5)-.15*joints*line(tile,.025);
  }
  if(M==34){
   vec2 a=P.xz/vec2(.32,.158);
   a.x+=.5*mod(floor(a.y),2.);
-  c*=.979+.076*(hash(floor(a))-.5)-.13*line(a,.031);
+  c*=.979+.076*variation*(hash(floor(a))-.5)-.13*joints*line(a,.031);
  }
 
  if(M==42)c=texture(benchMap,C.xy).rgb*vec3(1.21,1.18,1.13)+vec3(.142,.129,.119);
@@ -222,9 +232,9 @@ void main(){
   vec2 tile=xy/(M==49?vec2(.272,.183):vec2(.305,.115));
   tile.x+=.5*mod(floor(tile.y),2.);
   float grain=hash(floor(tile))-.5;
-  c*=1.+.125*grain+.05*(noise(xy*2.3)-.5);
-  if(M==48)c+=vec3(.097,.104,.108)*line(tile,.042);
-  else c*=1.-.202*line(tile,.03);
+  c*=1.+variation*(.125*grain+.05*(noise(xy*2.3)-.5));
+  if(M==48)c+=vec3(.097,.104,.108)*joints*line(tile,.042);
+  else c*=1.-.202*joints*line(tile,.03);
  }
 
  // Glazed pantiles and leaded glass use local coordinates for each panel.
@@ -290,7 +300,7 @@ void main(){
  if(wool){
   vec2 fiber=vec2(P.x+.413*P.y,P.z-.768*P.y);
   float fluff=noise(fiber*19.)*.62+noise(fiber*33.)*.38;
-  c*=.92+.16*fluff;
+  c*=1.+.16*fineDetail*(fluff-.5);
   ndl=ndl*.81+.19;
  }
 
@@ -304,6 +314,10 @@ void main(){
  direct*=1.-.57*climate.z;
  if(detail>.5&&M==8)direct*=1.-(.26+.26*climate.z)*smoothstep(.382,.695,cover);
  ambient*=1.-.11*climate.z;
+ // Trade a little direct light for diffuse sky bounce on shaded faces.
+ float bounceFill=lightStyle.y*(1.-night);
+ ambient+=vec3(.103,.096,.084)*bounceFill*(.65+.35*up);
+ direct*=1.-.15*bounceFill;
  vec3 col=c*(ambient+direct*lit*max(0.,ndl));
  if(library&&(M==2||M==26||M==0||M==7||M==48))
    col+=c*vec3(.175,.143,.111)*(1.-night)*(1.-lit*max(0.,ndl));
@@ -334,13 +348,13 @@ void main(){
  }
  if(M==38){
    col+=c*(1.-night)*(.127+.15*pow(clamp(1.-abs(dot(n,v)),0.,1.),2.));
-   col+=.033*(hash(gl_FragCoord.xy)-.5);
+   col+=.033*foliage*surfaceStyle.y*(hash(gl_FragCoord.xy)-.5);
  }
  if(wool){
   float rim=pow(clamp(1.-abs(dot(n,v)),0.,1.),2.);
-  float fiber=hash(gl_FragCoord.xy);
+  float fiber=mix(.5,hash(gl_FragCoord.xy),fineDetail);
   col+=mix(vec3(.92,.81,.746),c,.45)*rim*(.134+.17*fiber)*(.53+.47*lit);
-  col+=(fiber-.5)*.066;
+  col+=(fiber-.5)*.066*surfaceStyle.y;
  }
  if((M==15||M==24||M==25)&&dist<4.)discard;
  if(M==15||M==24)col=season==3?vec3(.98,.99,1.):C*.93;
@@ -369,7 +383,7 @@ void main(){
  if(M==25)col=c;
  if(M==37){
   float speck=noise(P.xy*63.)*.055+noise(P.zy*33.)*.038;
-  col+=speck*(1.-.68*night)-.022;
+  col+=mix(.0465,speck,fineDetail)*(1.-.68*night)-.022;
   col+=vec3(.93,.8,.59)*pow(max(0.,dot(n,normalize(v+sun))),36.)*.33*lit;
   if(season==3)col=mix(col,vec3(.91,.934,.98)*ambient,smoothstep(.62,.9,n.y));
  }
@@ -416,7 +430,7 @@ void main(){
    vec3 bronzeBase=vec3(.082,.095,.088)+vec3(.28,.29,.3)*max(0.,dot(n,normalize(vec3(-.37,1.,.6))))+glint*.17;
    vec3 etched=albedo*vec3(.677,.672,.626)*(.98-.33*luma)+vec3(.03,.031,.035);
    float fill=1.-smoothstep(.00018,.00034,distance(C.xy,vec2(.25818,.99182)));
-   albedo=mix(etched,bronzeBase,.19+.65*fill)+vec3(speckle-.043);
+   albedo=mix(etched,bronzeBase,.19+.65*fill)+vec3(mix(.051,speckle,fineDetail)-.043);
   }
   float rim=pow(1.-abs(dot(v,n)),3.);
   float bronze=smoothstep(1.53,1.65,P.y);
@@ -512,7 +526,7 @@ void main(){
    vec3 excess=max(vec3(0.),col-.758);
    col-=excess-excess/(1.+4.4*excess);
  }
- float fog=1.-exp(-.000018*pow(max(0.,dist-9.),1.88)*mix(1.,.12,smoothstep(20.,79.,eye.y)));
+ float fog=1.-exp(-lightStyle.w*.000018*pow(max(0.,dist-9.),1.88)*mix(1.,.12,smoothstep(20.,79.,eye.y)));
  col=mix(col,haze()*.98,clamp(fog,0.,.87));
  if(plan>.5){
   float outside=max(abs(P.x)-96.,abs(P.z-7.)-159.);
