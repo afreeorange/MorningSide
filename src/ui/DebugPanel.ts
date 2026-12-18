@@ -10,6 +10,7 @@ type App = NonNullable<ReturnType<typeof start>>;
 // Runtime controls only. Geometry, wardrobe, and tree settings require rebuilding the mesh.
 export function attachPanel(state: App) {
   const panel = new GUI({ title: 'Campus studio', width: 270 });
+  panel.hide();
   const talk = population.talking;
   const invalidate = () => {
     state.dirty = true;

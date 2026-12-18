@@ -31,6 +31,8 @@ export function setupCalendar(state) {
     const o = JSON.parse(localStorage.getItem('columbia.campus.v2'));
     if (o && Array.isArray(o.channels) && o.channels.length === 8) Object.assign(pref, o);
   } catch {}
+  // Older saved preferences could disable seasonal details.
+  pref.details = true;
   function savePrefs() {
     try {
       localStorage.setItem('columbia.campus.v2', JSON.stringify(pref));

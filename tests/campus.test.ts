@@ -5,7 +5,6 @@ import { setupCalendar } from '../src/environment/Calendar.js';
 import { setupViewState } from '../src/engine/ViewState.js';
 import { setupCamera } from '../src/engine/Camera.js';
 import { setupLowSteps } from '../src/campus/grounds/LowSteps.js';
-import { viewNames } from '../src/config/cameras.ts';
 
 function campus() {
   const state: Record<string, any> = {
@@ -56,28 +55,28 @@ test('Pedestrian heights meet the landings', () => {
   ])
     expect(state.ground(z)).toBeCloseTo(y);
 });
-test('View menu matches the camera list by ID', () => {
-  const page = readFileSync('src/index.html', 'utf8');
-  const menu = page.split('id="chooseView"')[1].split('</select>')[0];
-  const options = Array.from(menu.matchAll(/<option value="(\d+)"[^>]*>([^<]+)/g));
-  expect(options).toHaveLength(viewNames.length);
-  const labels = options.sort((a, b) => Number(a[1]) - Number(b[1])).map((m) => m[2].split(' · ')[0]);
-  expect(labels).toEqual(viewNames);
-});
-test.each(viewNames.map((name, i) => [name, i] as const))(
-  '%s has a valid camera on both screen shapes',
-  (_, i) => {
-    const state = campus();
-    state.camera = i;
-    state.reverse = i === 1 || i === 3;
-    for (const [width, height] of [
-      [1440, 900],
-      [390, 844],
-    ]) {
-      state.canvas = { width, height };
-      const { eye, az, pitch, fov } = state.cameraPose(1.5);
-      expect([...eye, az, pitch, fov].every(Number.isFinite)).toBe(true);
-      expect(fov).toBeGreaterThan(0);
-    }
-  },
+const page = readFileSync('src/index.html', 'utf8');
+const menu = page.split('id="chooseView"')[1].split('</select>')[0];
+const views = Array.from(
+  menu.matchAll(/<option value="(\d+)"[^>]*>([^<]+)/g),
+  (m) => [m[2], Number(m[1])] as const,
 );
+test('View menu follows the public camera order', () => {
+  expect(views.map(([, id]) => id)).toEqual([
+    0, 7, 1, 2, 3, 29, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20,
+  ]);
+});
+test.each(views)('%s has a valid camera on both screen shapes', (_, i) => {
+  const state = campus();
+  state.camera = i;
+  state.reverse = i === 1 || i === 3;
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    state.canvas = { width, height };
+    const { eye, az, pitch, fov } = state.cameraPose(1.5);
+    expect([...eye, az, pitch, fov].every(Number.isFinite)).toBe(true);
+    expect(fov).toBeGreaterThan(0);
+  }
+});

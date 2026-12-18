@@ -27,7 +27,7 @@ export function setupWeather(state) {
   function pollWeather() {
     if (
       !state.initialized ||
-      $('#weather').value !== 'live' ||
+      $('#weather').elements.mode.value !== 'live' ||
       inFlight ||
       !state.live ||
       Date.now() < wxRequested
@@ -105,7 +105,7 @@ export function setupWeather(state) {
   function synchronize() {
     const d = state.calendarDate,
       h = state.minutes / 60,
-      mode = $('#weather').value;
+      mode = $('#weather').elements.mode.value;
     const automatic = mode === 'live' || mode === 'typical';
     const real = state.live && mode === 'live' && reading && abs(Date.now() - reading.at) < 1800000;
     let wx = real ? { ...reading } : typical(d, h);
@@ -187,9 +187,6 @@ export function setupWeather(state) {
             ? 'Picnic preview'
             : activity;
     $('#routine').textContent = preview + ' · ' + current + (current === 1 ? ' person' : ' people');
-    $('#popHint').textContent = state.pref.auto
-      ? 'Move the slider for a fixed crowd.'
-      : 'Fixed crowd. Switch routines on for automatic numbers.';
     const status = real
       ? 'Live · NYC'
       : mode === 'live'

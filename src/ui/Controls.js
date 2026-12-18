@@ -1,5 +1,4 @@
 import { rendering } from '../config/rendering.ts';
-import { viewNames } from '../config/cameras.ts';
 import { cameraOptions } from '../config/cameras.ts';
 export function setupControls(state) {
   const {
@@ -39,6 +38,9 @@ export function setupControls(state) {
       '</svg>';
     $('#run').setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
   }
+  // The menu defines the public views. Camera IDs are stable, sparse and out of order.
+  const chooser = $('#chooseView');
+  const viewIds = Array.from(chooser.options, (option) => Number(option.value));
   $('#plan').onclick = (e) => {
     const target = e.target.closest('[data-view]');
     if (target) {
@@ -46,24 +48,25 @@ export function setupControls(state) {
       wake();
     }
   };
-  $('#chooseView').onchange = (e) => {
+  chooser.onchange = (e) => {
     view(+e.target.value);
     e.target.blur();
     wake();
   };
   function view(i) {
-    $('#chooseView').value = String(i);
+    if (!viewIds.includes(i)) return;
+    chooser.value = String(i);
     state.refresh = true;
     state.camera = i;
     state.pref.camera = i;
     savePrefs();
     state.reverse = i === 1 || i === 3;
-    $('#view span').textContent = viewNames[i];
+    $('#view span').textContent = chooser.selectedOptions[0].label;
     reset();
     synchronize();
   }
 
-  $('#view').onclick = () => view((state.camera + 1) % viewNames.length);
+  $('#view').onclick = () => view(viewIds[(chooser.selectedIndex + 1) % viewIds.length]);
   $('#run').onclick = () => {
     state.playing = !state.playing;
     state.pref.playing = state.playing;
@@ -106,7 +109,7 @@ export function setupControls(state) {
   }
   function goLive() {
     if (state.initialized) {
-      $('#weather').value = state.pref.weather;
+      $('#weather').elements.mode.value = state.pref.weather;
       state.wxRequested = 0;
     }
     followCampus(true);
@@ -233,14 +236,86 @@ export function setupControls(state) {
   for (let j = 0; j < 4; j++) $('#s' + j).onclick = () => chooseSeason(j);
   $('#people').oninput = (e) => setCrowd(+e.target.value);
   $('#people').onpointerup = () => $('#people').blur();
-  function drawer(show) {
-    $('#drawer').hidden = !show;
-    $('#options').setAttribute('aria-expanded', String(show));
-    document.body.classList.toggle('open', show);
+  const drawer = $('#drawer');
+  const triggers = [...document.querySelectorAll('[data-panel]')];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let activeMenu, transition;
+  function closeMenu(restoreFocus = false) {
+    if (!activeMenu) return;
+    transition?.cancel();
+    activeMenu.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) activeMenu.focus({ preventScroll: true });
+    activeMenu = null;
+    drawer.inert = true;
+    document.body.classList.remove('open');
+    if (reducedMotion.matches) drawer.hidden = true;
+    else {
+      transition = drawer.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }], {
+        duration: 145,
+        easing: 'ease-in',
+      });
+      transition.onfinish = () => {
+        if (!activeMenu) drawer.hidden = true;
+      };
+    }
     wake();
   }
-  $('#options').onclick = () => drawer($('#drawer').hidden);
-  $('#close').onclick = () => drawer(false);
+  function openMenu(button) {
+    if (activeMenu === button) return closeMenu(true);
+    const previous = activeMenu;
+    const height = drawer.getBoundingClientRect().height;
+    transition?.cancel();
+    activeMenu = button;
+    drawer.hidden = drawer.inert = false;
+    document.body.classList.add('open');
+    for (const trigger of triggers) {
+      trigger.setAttribute('aria-expanded', String(trigger === button));
+      $('#' + trigger.dataset.panel + 'Pane').hidden = trigger !== button;
+    }
+    $('#drawerTitle').textContent = button.title;
+    const pane = $('#' + button.dataset.panel + 'Pane');
+    pane.scrollTop = 0;
+    if (!reducedMotion.matches) {
+      const from = previous
+        ? { height: height + 'px' }
+        : { opacity: 0, transform: 'translateY(12px) scale(.98)' };
+      transition = drawer.animate(
+        [from, { height: drawer.offsetHeight + 'px', opacity: 1, transform: 'none' }],
+        {
+          duration: 240,
+          easing: 'cubic-bezier(.2,.8,.25,1)',
+        },
+      );
+      const direction = triggers.indexOf(button) < triggers.indexOf(previous) ? -1 : 1;
+      pane.animate(
+        [
+          { opacity: 0, transform: 'translateX(' + direction * 12 + 'px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 220, easing: 'ease-out' },
+      );
+    }
+    wake();
+  }
+  for (const trigger of triggers) {
+    trigger.onclick = (event) => {
+      openMenu(trigger);
+      if (!event.detail && activeMenu) $('#close').focus({ preventScroll: true });
+    };
+  }
+  // Move the same controls so the chosen time and Now state survive rotation.
+  const compact = window.matchMedia('(max-width: 820px), (max-height: 480px)');
+  const clock = $('.clock');
+  const timeButton = $('[data-panel="time"]');
+  function placeClock() {
+    if (compact.matches && activeMenu === timeButton) closeMenu();
+    timeButton.hidden = compact.matches;
+    if (compact.matches) $('.settings').after(clock);
+    else $('#timePane').append(clock);
+  }
+  placeClock();
+  compact.addEventListener('change', placeClock);
+  $('#close').onclick = () => closeMenu(true);
   $('#reset').onclick = () => {
     try {
       localStorage.removeItem('columbia.campus.v2');
@@ -248,14 +323,9 @@ export function setupControls(state) {
     } catch {}
     location.reload();
   };
-  canvas.addEventListener('pointerdown', () => drawer(false));
-  for (const tab of ['scene', 'sound'])
-    $('#' + tab + 'Tab').onclick = () => {
-      for (const x of ['scene', 'sound']) {
-        $('#' + x + 'Pane').hidden = x !== tab;
-        $('#' + x + 'Tab').setAttribute('aria-pressed', String(x === tab));
-      }
-    };
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('#drawer, [data-panel], #seasons')) closeMenu();
+  });
   $('#date').onchange = (e) => {
     const v = e.target.value;
     if (!v || !e.target.validity.valid) {
@@ -270,7 +340,7 @@ export function setupControls(state) {
     showClock();
     synchronize();
   };
-  $('#weather').value = state.pref.weather;
+  $('#weather').elements.mode.value = state.pref.weather;
   $('#weather').onchange = (e) => {
     if (['live', 'typical'].includes(e.target.value)) {
       state.pref.weather = e.target.value;
@@ -287,7 +357,6 @@ export function setupControls(state) {
   for (const [name, key] of [
     ['schedule', 'auto'],
     ['fauna', 'fauna'],
-    ['details', 'details'],
   ]) {
     const el = $('#' + name);
     el.checked = state.pref[key];
@@ -306,12 +375,11 @@ export function setupControls(state) {
 
   goLive();
   window.onkeydown = (e) => {
-    if (e.key === 'Escape' && !$('#drawer').hidden) {
-      drawer(false);
-      $('#options').focus();
+    if (e.key === 'Escape' && activeMenu) {
+      closeMenu(true);
       return;
     }
-    if (e.target.closest?.('#drawer')) return;
+    if (e.target.closest?.('#drawer') || e.target.tagName === 'INPUT') return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'SELECT') return;
     wake();
     const shortcut = {
@@ -321,7 +389,6 @@ export function setupControls(state) {
       u: 20,
       c: 12,
       g: 13,
-      m: 14,
       s: 15,
       p: 16,
       d: 5,
@@ -373,9 +440,7 @@ export function setupControls(state) {
   window.addEventListener('pageshow', resumeCampus);
   window.addEventListener('focus', resumeCampus);
   const saved = state.pref.camera;
-  const first =
-    Number.isInteger(saved) && saved >= 0 && saved < viewNames.length ? saved : cameraOptions.initialView;
-  if (first !== 0) view(first);
+  view(viewIds.includes(saved) ? saved : cameraOptions.initialView);
   window.onresize = resize;
   resize();
   state.playing = state.pref.playing !== false;
