@@ -7,6 +7,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "mac": "sh src/mac/build.sh",
     "dev": "rsbuild dev",
     "build": "rsbuild build && node scripts/verify.mjs",
     "deploy": "pnpm build && aws s3 sync dist/ s3://demo.nikhil.io/morningside/ --delete --profile nikhil.io",

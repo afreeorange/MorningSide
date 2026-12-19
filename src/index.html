@@ -60,6 +60,13 @@
       name="twitter:image:alt"
       content="An autumn evening at Columbia University’s Low Library, rendered in miniature."
     />
+    <% if (mac) { %>
+    <style>
+      html:not(.editing) :is(nav, #drawer, #plan), #full, #weather label:has(:disabled) {
+        display: none !important;
+      }
+    </style>
+    <% } else { %>
     <script
       async
       src="https://plausible.io/js/pa-Lw_v7zijQMnAMWK584Q_M.js"
@@ -77,6 +84,7 @@
           })));
       plausible.init();
     </script>
+    <% } %>
   </head>
   <body>
     <canvas
@@ -322,7 +330,7 @@
       <section id="weatherPane" hidden>
         <form id="weather" aria-label="Weather conditions">
           <label>
-            <input type="radio" name="mode" value="live" />
+            <input type="radio" name="mode" value="live" <% if (mac) { %>disabled<% } %> />
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12ZM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"

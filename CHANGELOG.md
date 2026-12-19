@@ -32,5 +32,6 @@ The 16 saved scene versions start at v0. Requests, discussion and packaging did 
 | v25 | Removed Distant conversations from the mixer and Sound menu. Older saved mixes retain the other seven channel settings. Halved wind gain again. Manual verification pending. |
 | v26 | Replaced random stars with 676 catalog stars through magnitude 4.25. Added lunar position and phases, cloud attenuation and reflected sky using the New York clock and date. Campus north is estimated at 29° east of true north. Lunar positions use a truncated series and the disc is enlarged 1.65× for legibility. Halved footstep gain. Tests, browser appearance and audio remain unverified. |
 | v27 | Remember the sound switch alongside volume and channel preferences. Sound defaults to off. Saved audio resumes on the first click or keypress. Manual verification pending. |
+| v28 | Added a local Mac menu bar app at `dist/MorningSide.app` with a click-through wallpaper on the primary display. Customize reuses the web controls. Verified playback, Above Low, Alma Mater, Broadway Gate and the return to wallpaper in WebKit. Battery use, audio output and multiple displays remain untested. |
 
 The first editable Rsbuild ZIP followed v7. The second packages v15 using the same toolchain. Package version 1.15.0 refers to this second source release.

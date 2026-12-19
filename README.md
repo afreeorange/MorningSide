@@ -1,8 +1,21 @@
 # Four Seasons at Columbia's 116th Campus
 
-Built to test ChatGPT 6.3 Astra (High). Count me _very_ impressed. This would've taken me 3-4 months with 'Medium Effort'. Inspired by [Heramb Chaudhari's project](https://github.com/Herambchaudhari/startup-city-snow/). A big TODO is to make it a macOS app like in his project 🤩 (and evaluate effects on battery life later...)
+Built to test ChatGPT 6.3 Astra (High). Count me _very_ impressed. This would've taken me 3-4 months with 'Medium Effort'. Inspired by [Heramb Chaudhari's project](https://github.com/Herambchaudhari/startup-city-snow/).
 
 [See it here](https://demo.nikhil.io/morningside/).
+
+## Mac wallpaper
+
+With Node 24, project dependencies and Apple's Command Line Tools installed, run
+
+```bash
+pnpm mac
+open dist/MorningSide.app
+```
+
+The columns icon in the menu bar opens **Customize**, **Next View**, **Pause or Resume** and **Quit MorningSide**. Close Customize to put the same scene back behind your desktop icons on the primary display. Quit to reveal your regular wallpaper.
+
+The app bundles the WebGL scene in a Swift WebKit window. It follows New York time, uses seasonal weather offline and skips analytics. The build is signed locally for your Mac. Battery use hasn't been measured lol.
 
 ## Development
 

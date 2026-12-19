@@ -18,6 +18,7 @@ export function setupControls(state) {
     resize,
     frame,
   } = state;
+  if ($('#weather input[value="live"]').disabled) state.pref.weather = 'typical';
   let timer;
   function wake() {
     document.body.classList.remove('idle');
