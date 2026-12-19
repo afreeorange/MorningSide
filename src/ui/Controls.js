@@ -442,7 +442,7 @@ export function setupControls(state) {
   bind($('#run'), 'Space', { label: 'Pause or play' });
   bind($('#home'), 'R');
   bind($('#full'), 'F');
-  bind($('#light'), 'L', { label: 'Sunrise · afternoon · sunset · night' });
+  bind($('#light'), 'L', { label: 'Sunrise / Afternoon / Sunset / Night' });
   bind($('#now'), 'N', { label: 'Resume New York time and season' });
   for (let i = 0; i < 4; i++) bind($('#s' + i), String(i + 1));
 

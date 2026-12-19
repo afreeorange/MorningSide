@@ -175,7 +175,7 @@ export function setupWeather(state) {
     $('#total').textContent = current;
     $('#term').textContent =
       ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][a.wd] +
-      ' · ' +
+      ' — ' +
       a.term +
       (a.known ? '' : ' (estimated)');
     const preview =
@@ -186,19 +186,19 @@ export function setupWeather(state) {
           : state.camera === 18 && !a.picnic
             ? 'Picnic preview'
             : activity;
-    $('#routine').textContent = preview + ' · ' + current + (current === 1 ? ' person' : ' people');
+    $('#routine').textContent = preview + ' — ' + current + (current === 1 ? ' person' : ' people');
     const status = real
-      ? 'Live · NYC'
+      ? 'Live — NYC'
       : mode === 'live'
         ? state.live
           ? failed
-            ? 'Offline · Typical'
-            : 'Typical · Connecting…'
-          : 'Preview · Typical'
+            ? 'Offline — Typical'
+            : 'Typical — Connecting…'
+          : 'Preview — Typical'
         : automatic
           ? 'Typical'
           : 'Preview';
-    $('#report').textContent = status + ' · ' + wx.kind + ' · ' + Math.round(wx.temp * 1.8 + 32) + ' °F';
+    $('#report').textContent = status + ' — ' + wx.kind + ' — ' + Math.round(wx.temp * 1.8 + 32) + ' °F';
     state.dirty = state.refresh = true;
     state.reflectAt = -100;
   }

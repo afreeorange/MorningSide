@@ -63,7 +63,7 @@ export function attachPanel(state: App) {
   quality.$children.append(status);
   function showResolution() {
     const aa = state.samples > 1 ? state.samples + '× MSAA' : 'MSAA off';
-    status.textContent = aa + ' · ' + state.canvas.width + ' × ' + state.canvas.height;
+    status.textContent = aa + ' - ' + state.canvas.width + ' × ' + state.canvas.height;
   }
   showResolution();
   new MutationObserver(showResolution).observe(state.canvas, {
