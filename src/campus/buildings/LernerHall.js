@@ -82,8 +82,7 @@ export function setupLernerHall(state) {
   block(10.71, 0.29, 0.076, 6.53, 0.58, 0.19, 0xada090, panelMaterial);
 
   // Narrow white returns leave the glass-block strip and full-height atrium exposed.
-  for (const x of [13.76, 36.24])
-    block(x, 8.5, 0.045, 0.48, 17, 0.38, panelWhite, panelMaterial);
+  for (const x of [13.76, 36.24]) block(x, 8.5, 0.045, 0.48, 17, 0.38, panelWhite, panelMaterial);
   block(25, 17.04, 0.069, 22.96, 0.19, 0.59, panelWhite, panelMaterial);
 
   frameAt(0, 0, -PI / 2, () => {

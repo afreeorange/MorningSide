@@ -9,7 +9,6 @@ export function setupCalendar(state) {
     initialized = false;
   const tracks = [
     'Footsteps',
-    'Distant conversations',
     'Birdsong',
     'Fountains',
     'Wind in the trees',
@@ -22,14 +21,21 @@ export function setupCalendar(state) {
     details: true,
     fauna: true,
     weather: 'live',
-    level: 42,
-    channels: tracks.map(() => true),
     sound: false,
+    level: 42,
+    channels: tracks.map((name) => name !== 'Wind in the trees'),
+    mixVersion: 2,
     playing: true,
   };
   try {
     const o = JSON.parse(localStorage.getItem('columbia.campus.v2'));
-    if (o && Array.isArray(o.channels) && o.channels.length === 8) Object.assign(pref, o);
+    // Older mixes stored Distant conversations immediately after Footsteps.
+    if (Array.isArray(o?.channels) && o.channels.length === 8) o.channels.splice(1, 1);
+    if (o && Array.isArray(o.channels) && o.channels.length === tracks.length) {
+      // The old toolbar forced every channel on. Keep customized mixes intact.
+      if (!o.mixVersion && o.channels.every(Boolean)) delete o.channels;
+      Object.assign(pref, o);
+    }
   } catch {}
   // Older saved preferences could disable seasonal details.
   pref.details = true;

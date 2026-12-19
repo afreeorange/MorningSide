@@ -222,7 +222,7 @@ export function setupControls(state) {
     if (!pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, e);
     if (pointers.size === 2) {
-      if (pinchDistance) setZoom(pinchZoom * distance() / pinchDistance);
+      if (pinchDistance) setZoom((pinchZoom * distance()) / pinchDistance);
       else anchorGesture();
     } else if (pointers.size === 1) {
       const dx = drag.x - e.clientX;

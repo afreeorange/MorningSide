@@ -167,6 +167,9 @@ svg {
 .icon-speaker-high {
   --icon: url("../assets/icons/speaker-high.svg");
 }
+.icon-speaker-simple-x {
+  --icon: url("../assets/icons/speaker-simple-x.svg");
+}
 .icon-users-three {
   --icon: url("../assets/icons/users-three.svg");
 }

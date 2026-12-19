@@ -50,6 +50,7 @@ export function setupRenderer(state) {
     gl.texSubImage2D(3553, 0, 0, 0, 2, 512, 6408, 5126, pose);
     if (state.refresh) {
       lighting();
+      state.updateSky();
       const wide = state.camera === 14 || state.camera === 5 || state.camera === 6 || state.camera >= 21;
       state.lightVP = wide
         ? matrix([0, 6, 12], mul(state.sun, -1), 194, 182, true)

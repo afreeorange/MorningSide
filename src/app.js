@@ -61,6 +61,7 @@ import { setupPrograms } from './engine/Programs.js';
 import { setupTextures } from './engine/Textures.js';
 import { setupReflections } from './engine/Reflections.js';
 import { setupAtmosphere } from './engine/Atmosphere.js';
+import { setupStarMap } from './engine/StarMap.js';
 import { setupLighting } from './environment/Lighting.js';
 import { setupViewState } from './engine/ViewState.js';
 import { setupSpatialAudio } from './audio/SpatialAudio.js';
@@ -136,6 +137,7 @@ export function start() {
   setupAnimals(state);
   setupPrograms(state);
   setupTextures(state);
+  setupStarMap(state);
   setupReflections(state);
   setupAtmosphere(state);
   setupLighting(state);

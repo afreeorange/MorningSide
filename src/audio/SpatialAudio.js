@@ -5,9 +5,18 @@ export function setupSpatialAudio(state) {
   let mixer = null;
   function setupAudio() {
     const master = $('#sound'),
+      toggle = $('#toggleSound'),
       volume = $('#level');
     volume.value = state.pref.level;
     master.checked = state.pref.sound === true;
+    function syncToggle() {
+      toggle.setAttribute('aria-pressed', String(master.checked));
+      toggle.title = master.checked ? 'Mute campus sounds' : 'Turn on campus sounds';
+      toggle.querySelector('.icon').className = master.checked
+        ? 'icon icon-speaker-high'
+        : 'icon icon-speaker-simple-x';
+    }
+    toggle.onclick = () => master.click();
     $('#channels').innerHTML = tracks
       .map((name, i) => '<label>' + name + '<input type="checkbox" role="switch" id="ch' + i + '"></label>')
       .join('');
@@ -37,9 +46,8 @@ export function setupSpatialAudio(state) {
       updateAudioState();
       savePrefs();
     };
-    master.onchange = async () => {
-      state.pref.sound = master.checked;
-      savePrefs();
+    async function applySound() {
+      syncToggle();
       try {
         if (master.checked) {
           if (!mixer) mixer = makeAudio();
@@ -49,16 +57,27 @@ export function setupSpatialAudio(state) {
         updateAudioState();
       } catch {
         master.checked = false;
-        state.pref.sound = false;
-        savePrefs();
+        syncToggle();
         $('#soundHelp').textContent = 'Audio unavailable. Allow sound in your browser and try again.';
       }
+    }
+    master.onchange = () => {
+      state.pref.sound = master.checked;
+      savePrefs();
+      applySound();
     };
-    // Browsers block audio until the first user gesture.
-    if (master.checked)
-      for (const type of ['pointerdown', 'keydown'])
-        document.addEventListener(type, master.onchange, { once: true });
+    syncToggle();
     setMix();
+    // Restore the controls immediately, then unlock Web Audio on a user gesture.
+    if (master.checked) {
+      function restoreSound() {
+        document.removeEventListener('click', restoreSound);
+        document.removeEventListener('keydown', restoreSound);
+        if (master.checked && !mixer) applySound();
+      }
+      document.addEventListener('click', restoreSound);
+      document.addEventListener('keydown', restoreSound);
+    }
   }
   function updateAudioState() {
     if (!mixer) return;
@@ -114,7 +133,7 @@ export function setupSpatialAudio(state) {
       }
       return a;
     }
-    // Short enveloped grains for distinct syllables, steps, droplets, calls and bells.
+    // Short enveloped grains for distinct steps, droplets, calls and bells.
     function grain(a, delay, len, freq, end, volume, q = 0, attack = 0.008) {
       if (!state.pref.channels[a.bus]) return;
       const at = ctx.currentTime + delay + 0.009,
@@ -140,13 +159,12 @@ export function setupSpatialAudio(state) {
       v.stop(at + len + 0.01);
     }
     const foot = [source(0), source(0), source(0)],
-      talk = [source(1), source(1)],
-      bird = source(2);
-    const water = [source(3, 1410, 0.73), source(3, 1610, 1.23)],
-      wind = [source(4, 362, 0.63), source(4, 825, 0.84)];
-    const rain = source(5, 3650, 0.82),
-      road = [source(6, 124, 0.43), source(6, 193, 0.7)],
-      bell = source(7);
+      bird = source(1);
+    const water = [source(2, 1410, 0.73), source(2, 1610, 1.23)],
+      wind = [source(3, 362, 0.63), source(3, 825, 0.84)];
+    const rain = source(4, 3650, 0.82),
+      road = [source(5, 124, 0.43), source(5, 193, 0.7)],
+      bell = source(6);
     let chirp = 0,
       chime = 0,
       lastHour = '',
@@ -166,8 +184,7 @@ export function setupSpatialAudio(state) {
       const wx = state.conditions,
         h = state.dayState.h,
         awake = h >= 5.5 && h < 20.5;
-      const near = [],
-        voices = [];
+      const near = [];
       for (const id of activeSlots) {
         const i = id * 8,
           x = pose[i],
@@ -175,23 +192,15 @@ export function setupSpatialAudio(state) {
           y = pose[i + 1] + 1;
         const d = d2(x, y, z);
         if (pose[i + 6] > 0.3 && d < 910) near.push({ id, x, y, z, d, phase: Math.floor(pose[i + 5] / PI) });
-        if (
-          pose[i + 2048] > 0.05 ||
-          (id >= 201 && id <= 209) ||
-          id >= 215 ||
-          (activeSlots.length > 9 && id % 6 === 0)
-        )
-          voices.push({ x, y, z, d });
       }
       near.sort((a, b) => a.d - b.d);
-      voices.sort((a, b) => a.d - b.d);
       for (let j = 0; j < foot.length; j++) {
         const a = foot[j],
           v = near[j];
         if (!v) continue;
         const { id, x, y, z, phase } = v,
           brick = (z > 28.9 && z < 34) || (z > 6 && z < 21 && abs(x) < 17) || abs(z) < 2;
-        aim(a, x, y - 0.9, z, 1, 7);
+        aim(a, x, y - 0.9, z, 0.5, 7);
         if (beats.get(id) !== phase) {
           beats.set(id, phase);
           grain(a, 0, 0.163, brick ? 158 : 206, 80, 0.34, 1.5);
@@ -199,36 +208,7 @@ export function setupSpatialAudio(state) {
           if (state.snow > 0.22) grain(a, 0.015, 0.25, 2200, 670, 0.079, 1.5);
         }
       }
-      for (let j = 0; j < 2; j++) {
-        const a = talk[j],
-          v = voices[j];
-        if (!v) {
-          a.gain.gain.setTargetAtTime(0, now, 0.1);
-          continue;
-        }
-        aim(a, v.x, v.y, v.z, 0.64, 17);
-        if (!a.until || now > a.until) {
-          a.until = now + 1 + R() * 2.8;
-          for (let k = 0; k < 3 + R() * 4; k++) {
-            const f = (j ? 162 : 106) + R() * 46,
-              l = 0.149 + R() * 0.125,
-              b = k * 0.148;
-            for (const n of [1, 2, 3, 4, 6, 9])
-              grain(
-                a,
-                b,
-                l,
-                n * f,
-                n * f * (k > 3 ? 0.75 : 1.14),
-                0.016 / (n === 1 ? 1.3 : n < 4 ? 1 : 2.6),
-                0,
-                0.045,
-              );
-            grain(a, b, l, 620 + R() * 640, 412, 0.069, 4, 0.046);
-          }
-        }
-      }
-      if (now > chirp && awake && !wx.rain && !wx.snow && state.pref.channels[2]) {
+      if (now > chirp && awake && !wx.rain && !wx.snow && state.pref.channels[bird.bus]) {
         chirp = now + (state.season === 3 ? 14 : 4) + R() * 8;
         const s = R() < 0.5 ? -1 : 1;
         aim(bird, eye[0] + s * 10, 4, eye[2] + R() * 17 - 9, 0.67, 27);
@@ -244,7 +224,7 @@ export function setupSpatialAudio(state) {
         if (state.season !== 3 && !wx.snow && R() < 0.44)
           grain(w, R() * 0.09, 0.089, 610 + R() * 668, 1980, 0.143);
         const gust = 0.69 + 0.25 * sin(t * 0.81 + j * 3) + 0.15 * sin(t * 0.38 + j);
-        aim(breeze, eye[0] + k * 9, 5, eye[2] - 7, (0.056 + 0.13 * wx.wind) * gust, 28);
+        aim(breeze, eye[0] + k * 9, 5, eye[2] - 7, (0.014 + 0.0325 * wx.wind) * gust, 28);
         breeze.filter.frequency.setTargetAtTime(291 + 458 * gust + 163 * j, now, 0.34);
         const pass = sin(t * 0.39 + j * 3);
         aim(city, k * 104, 1, 38 + pass * 32, (awake ? 0.224 : 0.1) * (0.78 + 0.21 * cos(t * 0.78 + j)), 74);
@@ -266,7 +246,7 @@ export function setupSpatialAudio(state) {
       if (
         h >= 8 &&
         h < 21 &&
-        state.pref.channels[7] &&
+        state.pref.channels[bell.bus] &&
         (now >= chime || (state.minutes % 60 === 0 && lastHour !== hour))
       ) {
         lastHour = hour;

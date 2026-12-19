@@ -1,26 +1,22 @@
 # Four Seasons at Columbia's 116th Campus
 
-Built to test ChatGPT 6.3 Astra (High). Count me impressed.
+Built to test ChatGPT 6.3 Astra (High). Count me _very_ impressed. This would've taken me 3-4 months with 'Medium Effort'. Inspired by [Heramb Chaudhari's project](https://github.com/Herambchaudhari/startup-city-snow/). A big TODO is to make it a macOS app like in his project 🤩 (and evaluate effects on battery life later...)
+
+[See it here](https://demo.nikhil.io/morningside/).
 
 ## Development
 
-[ChatGPT Conversation Thread](https://chatgpt.com/c/6b215916-7344-83ea-819b-b1e9a5f6daf8) so far. For the next one:
+JavaScript, RsBuild, WebGL.
 
+```bash
+pnpm i
+pnpm dev
 ```
-Read README.md, AGENTS.md and CHANGELOG.md to understand the project.
-
-We are currently at v15 of Four Seasons at Columbia. I want to refine the Amsterdam Avenue Gate using the attached architectural references.
-
-Maintain the existing visual aesthetic, campus coordinate system, seasonal behavior, lighting, performance and interface. Preserve all existing viewpoints.
-
-Implement this as v16, test the application, update the changelog and produce a new standalone HTML build.
-```
-
-Package with `python3 scripts/archive.py v16`
 
 ## Resources
 
-[Weather by Open-Meteo](https://open-meteo.com/)
+- [Weather by Open-Meteo](https://open-meteo.com/) for live NYC weather.
+- [Celestial Data](https://github.com/ofrohn/d3-celestial/tree/master/data) for accurate stars, constellations, and Moon phases.
 
 ### Models
 
@@ -34,9 +30,9 @@ MIT
 
 ---
 
-# TODO
+# TODOs and Miscellaneous Notes
 
-Make it a rich and living world.
+Idea was to make it a rich and living world.
 
 ## 1. Campus life
 
@@ -75,7 +71,7 @@ Make it a rich and living world.
 | First snowfall | Snowball fights and snowman building            |
 | Spring         | Students congregating on South Lawn             |
 
-And, of course, **the hidden owl in Alma Mater's robes** as an Easter egg.
+And, of course, **the hidden owl in Alma Mater's robes** as an Easter egg -- TODO
 
 ## 4. Small interactive delights
 
