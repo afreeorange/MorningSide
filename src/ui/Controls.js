@@ -18,7 +18,7 @@ export function setupControls(state) {
     resize,
     frame,
   } = state;
-  let timer, drag;
+  let timer;
   function wake() {
     document.body.classList.remove('idle');
     clearTimeout(timer);
@@ -193,25 +193,54 @@ export function setupControls(state) {
   };
   if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen)
     $('#full').style.display = 'none';
+  const pointers = new Map();
+  let drag, pinchDistance, pinchZoom;
+  function distance() {
+    const [a, b] = pointers.values();
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  }
+  function setZoom(value) {
+    state.zoom = clamp(value, 0.72, 4.4);
+    state.dirty = true;
+  }
+  // Anchor each gesture to the current camera when fingers join or leave.
+  function anchorGesture() {
+    if (pointers.size === 2) {
+      pinchDistance = distance();
+      pinchZoom = state.zoom;
+    } else if (pointers.size === 1) {
+      const [point] = pointers.values();
+      drag = { x: point.clientX, y: point.clientY, yaw: state.yaw, tilt: state.tilt };
+    }
+  }
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
-    drag = [e.clientX, e.clientY, state.yaw, state.tilt];
+    pointers.set(e.pointerId, e);
+    anchorGesture();
   };
   canvas.onpointermove = (e) => {
-    if (drag) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, e);
+    if (pointers.size === 2) {
+      if (pinchDistance) setZoom(pinchZoom * distance() / pinchDistance);
+      else anchorGesture();
+    } else if (pointers.size === 1) {
+      const dx = drag.x - e.clientX;
       state.yaw =
         state.camera === 2
-          ? drag[2] + (drag[0] - e.clientX) * 0.006
-          : clamp(drag[2] + ((drag[0] - e.clientX) * 0.00165) / state.zoom, -1.05, 1.05);
-      state.tilt = clamp(drag[3] + ((e.clientY - drag[1]) * 0.0016) / state.zoom, -0.68, 0.38);
+          ? drag.yaw + dx * 0.006
+          : clamp(drag.yaw + (dx * 0.00165) / state.zoom, -1.05, 1.05);
+      state.tilt = clamp(drag.tilt + ((e.clientY - drag.y) * 0.0016) / state.zoom, -0.68, 0.38);
       state.dirty = true;
     }
   };
-  canvas.onlostpointercapture = () => (drag = null);
+  function endPointer(e) {
+    if (pointers.delete(e.pointerId)) anchorGesture();
+  }
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = endPointer;
   canvas.onwheel = (e) => {
     e.preventDefault();
-    state.zoom = clamp(state.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.009 : 0.0014)), 0.72, 4.4);
-    state.dirty = true;
+    setZoom(state.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.009 : 0.0014)));
     wake();
   };
   canvas.ondblclick = reset;
@@ -520,7 +549,9 @@ export function setupControls(state) {
   window.addEventListener('focus', resumeCampus);
   const saved = state.pref.camera;
   view(viewIds.includes(saved) ? saved : cameraOptions.initialView);
-  window.onresize = resize;
+  // Mobile viewport units can settle after the window resize event.
+  new ResizeObserver(resize).observe(canvas);
+  window.addEventListener('resize', resize);
   resize();
   state.playing = state.pref.playing !== false;
   playIcon();
