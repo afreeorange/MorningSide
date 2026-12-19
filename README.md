@@ -2,29 +2,30 @@
 
 Built to test ChatGPT 6.3 Astra (High). Count me _very_ impressed. This would've taken me 3-4 months with 'Medium Effort'. Inspired by [Heramb Chaudhari's project](https://github.com/Herambchaudhari/startup-city-snow/).
 
-[See it here](https://demo.nikhil.io/morningside/).
+[See it here](https://demo.nikhil.io/morningside/). There's a small macOS app for wallpaper as well (TODO: releases)
 
-## Mac wallpaper
+## Development
 
-With Node 24, project dependencies and Apple's Command Line Tools installed, run
+JavaScript, RsBuild, WebGL, Swift.
 
 ```bash
+# Install deps
+pnpm i
+
+# Start development server
+pnpm dev
+
+# Build for web
+pnpm build
+
+# Build for macOS
 pnpm mac
 open dist/MorningSide.app
 ```
 
-The columns icon in the menu bar opens **Customize**, **Next View**, **Pause or Resume** and **Quit MorningSide**. Close Customize to put the same scene back behind your desktop icons on the primary display. Quit to reveal your regular wallpaper.
+**macOS**: The columns icon in the menu bar opens **Customize**, **Next View**, **Pause or Resume** and **Quit MorningSide**. Close Customize to put the same scene back behind your desktop icons on the primary display. Quit to reveal your regular wallpaper.
 
 The app bundles the WebGL scene in a Swift WebKit window. It follows New York time, uses seasonal weather offline and skips analytics. The build is signed locally for your Mac. Battery use hasn't been measured lol.
-
-## Development
-
-JavaScript, RsBuild, WebGL.
-
-```bash
-pnpm i
-pnpm dev
-```
 
 ## Resources
 
