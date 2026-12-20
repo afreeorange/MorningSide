@@ -1,19 +1,12 @@
 # Four Seasons at Columbia's MorningSide Campus
 
-Built to test ChatGPT 6.3 Astra (count me _very_ impressed: this would've taken me 3-4 months with 'Medium Effort') and explore WebGL. Inspired by [Heramb Chaudhari's project](https://github.com/Herambchaudhari/startup-city-snow/) which I randomly saw at [a course](https://personal-health-agent.github.io/) at Columbia.
+Built with ChatGPT 6.3 Astra to explore WebGL (count me _very_ impressed: this would've taken me 3-4 months with 'Medium Effort'.) Inspired by [Heramb Chaudhari's project](https://github.com/Herambchaudhari/startup-city-snow/).
 
-[See it in action here](https://demo.nikhil.io/morningside/).
+[See it in action here](https://demo.nikhil.io/morningside/). See [the Releases page](https://github.com/afreeorange/MorningSide/releases) for web and macOS apps.
 
 ## Mac Wallpaper
 
-With Node 24, project dependencies and Apple's Command Line Tools installed, run
-
-```bash
-pnpm mac
-open dist/MorningSide.app
-```
-
-Menubar will have a Roman Columns icon (will change later.) App bundles the WebGL scene in a Swift WebKit window. The build is signed locally for your Mac so you can run it without pesky (but important/necessary) security warnings.
+After you launch, you'll see a Roman Columns icon in the menubar. The build is signed locally for your Mac so you can run it without pesky (but important) security warnings.
 
 ### Energy Saver
 
@@ -44,20 +37,30 @@ sudo powermetrics --samplers cpu_power,gpu_power -i 1000 -n 60
 
 ## Development
 
-JavaScript, RsBuild, WebGL.
+JavaScript, RsBuild, WebGL, Swift. The macOS app bundles the WebGL scene in a Swift WebKit window.
 
 ```bash
+# Install deps
 pnpm i
+
+# Start development server
 pnpm dev
+
+# Build for web
+pnpm build
+
+# Build for macOS
+pnpm mac
 ```
+
+Now see `dist/`
 
 ## Deployment
 
-Run `pnpm run package:release` on macOS to build and test both ZIPs locally in `dist/`. The site ZIP opens at `index.html`. The Mac ZIP contains `MorningSide.app` for the build machine’s architecture. The app uses an ad hoc signature and has no Apple notarization.
-
-For a release, commit and push the changes you want to ship. Authenticate the GitHub CLI (`gh`) and configure the AWS CLI profile `nikhil.io`. Run `pnpm run deploy` with the explicit `run` because pnpm reserves `deploy` for workspace deployment.
-
-The script builds both ZIPs, publishes them together under `v<package version>-<12-character commit>`, then syncs only the staged website to S3. Retrying the same commit finishes an interrupted draft or reuses its published release. Uncommitted edits can make the local build differ from the tagged source.
+```bash
+# Will build the SPA and Mac App. You can only run the Mac app locally (no signatures)
+pnpm run deploy
+```
 
 ## Resources
 
@@ -82,28 +85,28 @@ Idea was to make it as richly detailed and 'living' as possible: weather, stars,
 
 ## 1. Campus life
 
-- [ ] **A dog walker**, occasionally stopping while the dog investigates something.
-- [ ] Students sitting on picnic blankets on South Lawn.
+- [x] A dog walker, occasionally stopping while the dog investigates something.
+- [x] Students sitting on picnic blankets on South Lawn.
 - [ ] Friends waving at each other from a distance.
 - [ ] Someone feeding pigeons, with the pigeons scattering when people approach.
 - [ ] Students taking graduation photographs in front of Alma Mater.
-- [ ] A campus tour guide leading a small group.
+- [x] A campus tour guide leading a small group.
 - [ ] Someone running late for class, backpack bouncing.
-- [ ] Couples holding hands.
+- [x] Couples holding hands.
 - [ ] Students carrying umbrellas when it rains.
-- [ ] A little coffee cart with a queue.
+- [x] A little coffee cart with a queue.
 
 ## 2. Weather and atmosphere
 
-- [ ] **Live NYC weather** with an optional manual override.
-- [ ] Rain creating puddles that reflect buildings and lamps.
+- [x] Live NYC weather with an optional manual override.
+- [x] Rain creating puddles that reflect buildings and lamps.
 - [ ] Snow accumulating gradually on steps, benches, and rooftops.
-- [ ] Footprints in fresh snow.
+- [x] Footprints in fresh snow.
 - [ ] Falling cherry blossoms in spring.
 - [ ] Autumn leaves occasionally blowing across the plaza in little spirals.
 - [ ] Moving cloud shadows across the lawns.
 - [ ] Fireflies on summer evenings.
-- [ ] Visible breath on cold winter mornings.
+- [x] Visible breath on cold winter mornings.
 
 ## 3. Columbia-specific traditions
 
@@ -132,14 +135,14 @@ And, of course, **the hidden owl in Alma Mater's robes** as an Easter egg -- TOD
 
 An optional, subtle, spatial audio layer.
 
-- [ ] Footsteps on stone and brick.
+- [x] Footsteps on stone and brick.
 - [ ] Distant conversations.
-- [ ] Birds chirping.
-- [ ] Fountain water.
-- [ ] Wind through the trees.
-- [ ] Rain against umbrellas.
+- [x] Birds chirping.
+- [x] Fountain water.
+- [x] Wind through the trees.
+- [x] Rain against umbrellas.
 - [ ] Distant Manhattan traffic.
-- [ ] Chapel bells.
+- [x] Chapel bells.
 
 ## 6. A living academic calendar
 
