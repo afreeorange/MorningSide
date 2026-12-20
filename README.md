@@ -1,8 +1,8 @@
-# Four Seasons at Columbia's MorningSide Campus
+# Four Seasons at Columbia
+
+A small simulation of the heart of Columbia University's Morningside Campus. [See it in action here](https://demo.nikhil.io/morningside/). See [the Releases page](https://github.com/afreeorange/MorningSide/releases) for web and macOS wallpaper apps.
 
 Built with ChatGPT 6.3 Astra to explore WebGL (count me _very_ impressed: this would've taken me 3-4 months with 'Medium Effort'.) Inspired by [Heramb Chaudhari's project](https://github.com/Herambchaudhari/startup-city-snow/).
-
-[See it in action here](https://demo.nikhil.io/morningside/). See [the Releases page](https://github.com/afreeorange/MorningSide/releases) for web and macOS apps.
 
 ## Mac Wallpaper
 
