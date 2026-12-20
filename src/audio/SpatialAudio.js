@@ -82,7 +82,7 @@ export function setupSpatialAudio(state) {
   function updateAudioState() {
     if (!mixer) return;
     const { ctx, output } = mixer,
-      on = $('#sound').checked && state.playing && !document.hidden;
+      on = $('#sound').checked && state.playing && !document.hidden && !state.wallpaperHidden;
     clearTimeout(mixer.sleep);
     mixer.on = on;
     if (on && ctx.state === 'suspended') ctx.resume().catch(() => {});
