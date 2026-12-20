@@ -40,5 +40,6 @@ The 16 saved scene versions start at v0. Requests, discussion and packaging did 
 | v33 | Removed the sun and centered Low Library in the Mac app icon. |
 | v34 | Refresh the app bundle timestamp after signing so Finder can detect in-place icon updates. Verified the packaged icon and signature after pnpm mac. |
 | v35 | Added local release packaging and GitHub releases with separate site and macOS ZIPs. S3 sync now uses the staged site alone. Verified extracted files, the app signature and simulated GitHub and AWS commands. No live deployment was performed. |
+| v36 | Moved Plausible initialization into the web bundle because the live Content Security Policy blocked the inline script. Chrome intercepted one pageview with either script load order. WebGL remained available with the tracker blocked. Production build passed. Existing test imports and the missing v15 reference block full checks. Live dashboard receipt remains unverified. |
 
 The first editable Rsbuild ZIP followed v7. The second packages v15 using the same toolchain. Package version 1.15.0 refers to this second source release.
