@@ -6,7 +6,31 @@ Built with ChatGPT 6.3 Astra to explore WebGL (count me _very_ impressed: this w
 
 ## Mac Wallpaper
 
-After you launch, you'll see a Roman Columns icon in the menubar. The build is signed locally for your Mac so you can run it without pesky (but important) security warnings.
+Requires an Apple Silicon Mac (M1 or later) running macOS 27.2 or later.
+
+### Install
+
+The app is ad hoc signed and not notarized by Apple, so macOS will block it the first time. These steps tell macOS you trust it. You only do this once.
+
+1. Download `MorningSide-<version>-macOS-arm64.zip` from [the Releases page](https://github.com/afreeorange/MorningSide/releases).
+2. Double-click the ZIP to unzip it. Drag `MorningSide.app` into your Applications folder.
+3. Double-click `MorningSide.app`. macOS says it can't verify the app. Click **Done** (not Move to Trash).
+4. Open **System Settings → Privacy & Security** and scroll down to the Security section. Next to "MorningSide was blocked to protect your Mac", click **Open Anyway**.
+5. Enter your password or use Touch ID, then click **Open Anyway** once more.
+
+Right-click → Open no longer skips this check on macOS 15 and later. If you're comfortable with Terminal, this does the same thing as steps 3–5:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/MorningSide.app
+```
+
+If you'd rather not trust a downloaded build, build it yourself (see [Development](#development)). Builds made on your own Mac don't trigger the warning.
+
+### Usage
+
+There's no Dock icon. Look for the Roman columns icon in the menu bar. From there you can change the view, season, weather, time, crowd and sound, or quit.
+
+To uninstall, quit from the menu bar and delete `MorningSide.app`. To also clear saved settings, run `defaults delete io.nikhil.MorningSide`.
 
 ### Energy Saver
 
